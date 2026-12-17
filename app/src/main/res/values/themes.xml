@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#04263A</color>
+    <style name="Theme.FishFinger" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#18B6C9</item>
+        <item name="colorPrimaryDark">#04263A</item>
+        <item name="colorAccent">#FFC93C</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#04263A</item>
+        <item name="android:navigationBarColor">#04263A</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

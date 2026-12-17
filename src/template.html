@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04263a">
+<title>Fish Finger</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04263a; font-family: 'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif; color: #fff; touch-action: none; overscroll-behavior: none; }
+  #game { position: fixed; inset: 0; display: block; touch-action: none; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; border: none; color: inherit; touch-action: manipulation; }
+  :root { --ink: #06243a; --deep: #0a3b57; --foam: #eafcff; --aqua: #18b6c9; --gold: #ffc93c; --coral: #ff6b5a; --mint: #3fe0b0;
+          --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+
+  @keyframes pop { 0% { transform: scale(1); } 30% { transform: scale(1.14, .86); } 55% { transform: scale(.94, 1.08); } 100% { transform: scale(1); } }
+  .pop { animation: pop .38s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-8px) rotate(1.5deg); } }
+  @keyframes slideIn { from { transform: translateY(34px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.06); opacity: 1; } }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; left: 0; right: 0; top: 0; padding: calc(8px + var(--sat)) calc(10px + var(--sar)) 0 calc(10px + var(--sal)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 6px; }
+  .chip { background: rgba(4, 30, 48, .62); border: 2px solid rgba(234, 252, 255, .55); border-radius: 16px; padding: 4px 11px; box-shadow: 0 4px 14px rgba(0,0,0,.25); text-align: center; backdrop-filter: blur(4px); }
+  .chip small { display: block; font-size: 10px; letter-spacing: 1px; color: #9fe8f2; font-weight: 900; text-transform: uppercase; }
+  .chip b { font-size: 20px; font-weight: 900; line-height: 1.05; display: inline-block; }
+  #hudMid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #potChip { min-width: 150px; }
+  #potChip b { font-size: 30px; color: var(--gold); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  #multRow { display: flex; align-items: center; gap: 6px; }
+  #mult { font-size: 18px; font-weight: 900; padding: 2px 10px; border-radius: 12px; background: #2b6f8a; border: 2px solid var(--foam); min-width: 52px; text-align: center; }
+  #mult.m2 { background: #2fa59b; } #mult.m5 { background: #e8873c; } #mult.m10 { background: linear-gradient(90deg, #ff4d8d, #ffb13c); }
+  #multBar { width: 86px; height: 7px; border-radius: 5px; background: rgba(255,255,255,.2); overflow: hidden; }
+  #multBar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7ff3ff, #ffc93c); border-radius: 5px; }
+  #hudR { display: flex; gap: 6px; }
+  .iconbtn { pointer-events: auto; width: 44px; height: 44px; border-radius: 14px; background: rgba(4,30,48,.7); border: 2px solid rgba(234,252,255,.7); font-size: 19px; box-shadow: 0 4px 12px rgba(0,0,0,.3); display: inline-flex; align-items: center; justify-content: center; padding: 0; font-weight: 900; }
+  .iconbtn:active { transform: translateY(2px) scale(.95); }
+  #lvTag { font-size: 11px; font-weight: 900; color: #bff4ff; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
+
+  /* ---------- screens ---------- */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(70px + var(--sab)) calc(16px + var(--sal)); background: radial-gradient(ellipse at center, rgba(3,25,40,.25), rgba(3,25,40,.8)); overflow-y: auto; }
+  .card { width: min(400px, 100%); background: linear-gradient(180deg, #f4feff, #d9f4f8); color: var(--ink); border-radius: 26px; border: 3px solid #0b4a66; box-shadow: 0 8px 0 #0b4a66, 0 18px 40px rgba(0,0,0,.35); padding: 18px 16px; text-align: center; animation: slideIn .35s cubic-bezier(.3,1.5,.5,1); }
+  .card h2 { margin: 0 0 4px; font-size: 29px; font-weight: 900; color: #0c7f99; letter-spacing: .5px; }
+  .card h2.bad { color: var(--coral); }
+  .card p { margin: 6px 0; font-size: 16px; line-height: 1.35; }
+  .btn { display: block; width: 100%; margin: 10px 0 0; padding: 14px 10px; font-size: 20px; font-weight: 900; border-radius: 18px; color: var(--ink); background: var(--gold); border: 3px solid #0b4a66; box-shadow: 0 6px 0 #0b4a66; letter-spacing: .5px; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0b4a66; }
+  .btn.aqua { background: linear-gradient(180deg, #31d3e3, #129fb6); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn.mint { background: linear-gradient(180deg, #5ff0c0, #22b98c); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn.coral { background: linear-gradient(180deg, #ff8a72, #f0503f); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn.white { background: #fff; font-size: 17px; padding: 11px; }
+  .btn small { display: block; font-size: 12px; font-weight: 700; opacity: .9; }
+  .btn[disabled] { opacity: .45; }
+  .row2 { display: flex; gap: 10px; }
+  .row2 .btn { flex: 1; }
+
+  /* main menu */
+  #menu { justify-content: space-between; background: linear-gradient(180deg, rgba(3,25,40,.55) 0%, rgba(3,25,40,0) 30%, rgba(3,25,40,0) 48%, rgba(3,25,40,.8) 100%); }
+  #menuTop { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #logo { text-align: center; margin-top: 4px; animation: floaty 3.4s ease-in-out infinite; }
+  #logo .l1 { font-size: 58px; font-weight: 900; line-height: .9; color: #fff; -webkit-text-stroke: 3px #063a55; paint-order: stroke fill; text-shadow: 0 6px 0 #063a55, 0 0 24px rgba(120,240,255,.6); letter-spacing: 2px; }
+  #logo .l2 { font-size: 58px; font-weight: 900; line-height: .95; color: var(--gold); -webkit-text-stroke: 3px #063a55; paint-order: stroke fill; text-shadow: 0 6px 0 #063a55; letter-spacing: 2px; }
+  #logo .tag { margin-top: 10px; font-size: 15px; font-weight: 800; background: rgba(4,30,48,.7); display: inline-block; padding: 5px 13px; border-radius: 12px; border: 2px solid rgba(234,252,255,.4); }
+  #menuBottom { width: min(390px, 100%); }
+  #lvlPick { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #lvlPick > button { width: 46px; height: 46px; border-radius: 50%; background: var(--foam); color: var(--ink); font-size: 26px; font-weight: 900; border: 3px solid #0b4a66; box-shadow: 0 4px 0 #0b4a66; flex-shrink: 0; }
+  #lvlPick > button[disabled] { opacity: .3; }
+  #lvCard { flex: 1; text-align: center; background: rgba(4,30,48,.82); border: 2px solid rgba(234,252,255,.6); border-radius: 18px; padding: 6px 8px; min-height: 74px; }
+  #lvCard b { font-size: 20px; display: block; }
+  #lvCard small { font-size: 12.5px; color: #bff4ff; font-weight: 700; display: block; line-height: 1.25; }
+  #lvCard .lock { color: var(--gold); font-weight: 900; }
+  #lvDots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 0; }
+  #lvDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  #lvDots i.on { background: var(--gold); }
+  #menuStats { display: flex; justify-content: center; gap: 10px; margin: 10px 0 2px; font-weight: 900; font-size: 15px; }
+  #menuStats span { background: rgba(4,30,48,.82); border: 2px solid rgba(234,252,255,.6); border-radius: 14px; padding: 4px 11px; }
+  .coin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34d 30%, #e59a12 75%, #b36b00); box-shadow: 0 0 0 1.5px #8a5200 inset; }
+
+  select { font-family: inherit; font-size: 15px; font-weight: 900; border-radius: 12px; border: 2px solid #0b4a66; padding: 6px 8px; background: #fff; color: var(--ink); }
+  #menuTop select { background: rgba(4,30,48,.8); color: #fff; border-color: rgba(234,252,255,.7); pointer-events: auto; }
+  .setrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 2px dashed rgba(6,36,58,.15); font-size: 17px; font-weight: 800; }
+  .tog { min-width: 86px; padding: 8px 12px; border-radius: 14px; border: 2px solid #0b4a66; background: #d5dde0; font-weight: 900; font-size: 15px; color: var(--ink); box-shadow: 0 3px 0 #0b4a66; }
+  .tog.on { background: var(--aqua); color: #fff; }
+
+  /* results */
+  .bigscore { font-size: 44px; font-weight: 900; color: #c98400; text-shadow: 0 2px 0 #fff; }
+  .bigscore.lost { color: #9aa9b0; text-decoration: line-through; font-size: 34px; }
+  .kv { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 4px 6px; }
+  .badge { display: inline-block; margin: 4px 0; padding: 5px 14px; border-radius: 14px; background: linear-gradient(90deg, #ff4d8d, #ffb13c); color: #fff; font-weight: 900; font-size: 17px; animation: pulse 1s ease-in-out infinite; }
+  .newbest { color: #0c7f99; font-weight: 900; font-size: 17px; }
+
+  /* how to */
+  #howCard .steps { text-align: left; }
+  #howCard .st { display: flex; gap: 10px; align-items: center; margin: 8px 0; font-weight: 700; font-size: 15px; line-height: 1.3; }
+  #howCard .st i { font-style: normal; font-size: 26px; width: 34px; text-align: center; flex-shrink: 0; }
+  #silRow { display: flex; gap: 6px; margin: 8px 0 2px; }
+  #silRow div { flex: 1; background: #0e5a75; border-radius: 12px; padding: 4px 2px; color: #fff; font-size: 12px; font-weight: 900; }
+  #silRow canvas { width: 100%; height: 46px; display: block; }
+  #silRow .shark { background: #7a2333; }
+
+  /* shop */
+  #shopCard { max-height: 100%; display: flex; flex-direction: column; }
+  #shopPreview { width: 100%; height: 140px; border-radius: 18px; border: 3px solid #0b4a66; flex-shrink: 0; background: #0d6f7f; }
+  .tabs { display: flex; gap: 6px; margin: 10px 0 6px; }
+  .tabs button { flex: 1; padding: 9px 4px; border-radius: 14px; border: 2px solid #0b4a66; background: #fff; font-weight: 900; font-size: 14px; color: var(--ink); }
+  .tabs button.on { background: var(--gold); }
+  #shopList { overflow-y: auto; flex: 1; min-height: 120px; touch-action: pan-y; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 2px dashed rgba(6,36,58,.13); }
+  .item canvas { width: 50px; height: 50px; border-radius: 12px; border: 2px solid #0b4a66; flex-shrink: 0; }
+  .item .nm { flex: 1; text-align: left; font-weight: 900; font-size: 15px; }
+  .item button { min-width: 92px; padding: 8px 8px; border-radius: 14px; border: 2px solid #0b4a66; font-weight: 900; font-size: 14px; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 #0b4a66; }
+  .item button.eq { background: var(--aqua); color: #fff; }
+  .item button.using { background: #fff; color: #0c7f99; }
+  .item button.poor { opacity: .5; }
+
+  #toast { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); background: rgba(4,30,48,.9); border: 2px solid var(--foam); padding: 10px 18px; border-radius: 16px; font-weight: 900; font-size: 17px; pointer-events: none; transition: opacity .3s; opacity: 0; z-index: 50; text-align: center; max-width: 86%; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD (in round) -->
+<div id="hud" class="hidden">
+  <div class="chip"><small data-t="bank"></small><b><i class="coin"></i><span id="hBank">0</span></b></div>
+  <div id="hudMid">
+    <div class="chip" id="potChip"><small data-t="pot"></small><b id="hPot">0</b></div>
+    <div id="multRow"><div id="mult">x1</div><div id="multBar"><i></i></div></div>
+    <div id="lvTag"></div>
+  </div>
+  <div id="hudR"><button class="iconbtn" id="bPause">II</button></div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div id="menuTop">
+    <select id="mLang" aria-label="language"></select>
+    <div style="display:flex;gap:6px"><button class="iconbtn" id="mHow">?</button><button class="iconbtn" id="mMute">🔊</button><button class="iconbtn" id="mSet">⚙</button></div>
+  </div>
+  <div id="logo"><div class="l1">FISH</div><div class="l2">FINGER</div><div class="tag" data-t="tagline"></div></div>
+  <div id="menuBottom">
+    <div id="lvlPick"><button id="lvPrev">‹</button><div id="lvCard"><b id="lvName"></b><small id="lvDesc"></small></div><button id="lvNext">›</button></div>
+    <div id="lvDots"></div>
+    <button class="btn aqua" id="bPlay" data-t="play"></button>
+    <button class="btn" id="bShop" data-t="shop"></button>
+    <div id="menuStats"><span>🏆 <b id="mBest">0</b></span><span><i class="coin"></i><b id="mCoins">0</b></span></div>
+  </div>
+</div>
+
+<!-- how to play -->
+<div id="how" class="screen hidden">
+  <div class="card" id="howCard">
+    <h2 data-t="howTitle"></h2>
+    <div class="steps">
+      <div class="st"><i>👆</i><span data-t="how1"></span></div>
+      <div class="st"><i>🐟</i><span data-t="how2"></span></div>
+      <div class="st"><i>🌑</i><span data-t="how3"></span></div>
+    </div>
+    <div id="silRow">
+      <div><canvas data-sil="ray"></canvas><span data-t="ray"></span></div>
+      <div><canvas data-sil="dolphin"></canvas><span data-t="dolphin"></span></div>
+      <div class="shark"><canvas data-sil="shark"></canvas><span data-t="shark"></span></div>
+    </div>
+    <div class="steps"><div class="st"><i>⚡</i><span data-t="how4"></span></div></div>
+    <button class="btn aqua" id="howOk" data-t="gotIt"></button>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h2 data-t="paused"></h2>
+    <div class="setrow"><span data-t="sound"></span><button class="tog" data-tog="mute"></button></div>
+    <div class="setrow"><span data-t="vibration"></span><button class="tog" data-tog="vib"></button></div>
+    <button class="btn aqua" id="pResume" data-t="resume"></button>
+    <button class="btn white" id="pMenu" data-t="menu"></button>
+  </div>
+</div>
+
+<!-- settings -->
+<div id="settings" class="screen hidden">
+  <div class="card">
+    <h2 data-t="settings"></h2>
+    <div class="setrow"><span data-t="language"></span><select id="sLang"></select></div>
+    <div class="setrow"><span data-t="sound"></span><button class="tog" data-tog="mute"></button></div>
+    <div class="setrow"><span data-t="vibration"></span><button class="tog" data-tog="vib"></button></div>
+    <button class="btn white hidden" id="sPrivacy" data-t="privacy"></button>
+    <button class="btn" id="sBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- cosmetic shop -->
+<div id="shop" class="screen hidden">
+  <div class="card" id="shopCard">
+    <h2 data-t="shop"></h2>
+    <div style="font-weight:900;font-size:18px;margin-bottom:6px"><i class="coin"></i><span id="shCoins">0</span></div>
+    <canvas id="shopPreview"></canvas>
+    <div class="tabs"><button data-tab="bait" class="on" data-t="tabBait"></button><button data-tab="water" data-t="tabWater"></button><button data-tab="finger" data-t="tabFinger"></button></div>
+    <div id="shopList"></div>
+    <button class="btn" id="shBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- round won -->
+<div id="won" class="screen hidden">
+  <div class="card">
+    <h2 data-t="banked"></h2>
+    <div id="wClose" class="badge hidden" data-t="closeCall"></div>
+    <div class="bigscore"><i class="coin" style="width:30px;height:30px;vertical-align:-3px"></i><span id="wAmount">0</span></div>
+    <div id="wBest" class="newbest hidden" data-t="newBest"></div>
+    <div class="kv"><span data-t="held"></span><b id="wTime">0s</b></div>
+    <div class="kv"><span data-t="maxMult"></span><b id="wMult">x1</b></div>
+    <button class="btn mint" id="wDouble"><span data-t="doubleAd"></span><small data-t="watchAd"></small></button>
+    <button class="btn aqua" id="wAgain" data-t="again"></button>
+    <button class="btn white" id="wMenu" data-t="menu"></button>
+  </div>
+</div>
+
+<!-- bitten -->
+<div id="bitten" class="screen hidden">
+  <div class="card">
+    <h2 class="bad" data-t="bittenTitle"></h2>
+    <p data-t="bittenText"></p>
+    <div class="bigscore lost"><span id="bLost">0</span></div>
+    <button class="btn mint" id="bRevive"><span data-t="revive"></span><small data-t="watchAd"></small></button>
+    <button class="btn aqua" id="bAgain" data-t="again"></button>
+    <button class="btn white" id="bMenu" data-t="menu"></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>
