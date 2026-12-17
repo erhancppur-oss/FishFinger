@@ -16,10 +16,10 @@ def TEST_INTER = 'ca-app-pub-3940256099942544/1033173712'
 def TEST_REWARD = 'ca-app-pub-3940256099942544/5224354917'
 
 // Real AdMob ids (AdMob > Apps > Fish Finger)
-def REAL_APP = 'ca-app-pub-1210933263813150~1522863327'
-def REAL_BANNER = 'ca-app-pub-1210933263813150/7388745160'
-def REAL_INTER = 'ca-app-pub-1210933263813150/4476329729'
-def REAL_REWARD = 'ca-app-pub-1210933263813150/1833166159'
+def REAL_APP = 'ca-app-pub-1210933263813150~3551929163'
+def REAL_BANNER = 'ca-app-pub-1210933263813150/1722319663'
+def REAL_INTER = 'ca-app-pub-1210933263813150/1800184592'
+def REAL_REWARD = 'ca-app-pub-1210933263813150/7299602484'
 
 // Copies the single-file HTML5 game (built by tools/build.py) into the APK assets.
 def buildGame = tasks.register('buildGame', Exec) {
