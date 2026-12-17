@@ -296,7 +296,7 @@ const Scene = (() => {
   function drawWaterColumn(t) {
     const p = lv.pal;
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, hexA(p.top, .22)); g.addColorStop(.55, hexA(p.mid, .3)); g.addColorStop(1, hexA(p.bot, .42));
+    g.addColorStop(0, hexA(p.top, .34)); g.addColorStop(.55, hexA(p.mid, .42)); g.addColorStop(1, hexA(p.bot, .55));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 

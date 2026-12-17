@@ -739,7 +739,7 @@ const MULT_TIERS = [
 const LEVELS = [
   {
     id: 'tank', unlockNeed: 0,
-    pal: { top: '#3fc6c0', mid: '#13808e', bot: '#0a4257', fog: 'rgba(170,240,235,', sand: ['#d9c79e', '#bfa97b', '#e8dcb8'], glow: '#c9fff6' },
+    pal: { top: '#2fd0e0', mid: '#1291b5', bot: '#0a4a70', fog: 'rgba(170,240,235,', sand: ['#d9c79e', '#bfa97b', '#e8dcb8'], glow: '#c9fff6' },
     tempo: 1.0, attackWindow: 1.0,
     shadowGap: [3.2, 6.0], firstShadow: 3.0,
     weights: { ray: 34, dolphin: 26, shark: 40 }, sharkRamp: 5,     // shark weight grows by sharkRamp per held second
@@ -1118,7 +1118,7 @@ const Scene = (() => {
   function drawWaterColumn(t) {
     const p = lv.pal;
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, hexA(p.top, .22)); g.addColorStop(.55, hexA(p.mid, .3)); g.addColorStop(1, hexA(p.bot, .42));
+    g.addColorStop(0, hexA(p.top, .34)); g.addColorStop(.55, hexA(p.mid, .42)); g.addColorStop(1, hexA(p.bot, .55));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
@@ -2320,7 +2320,7 @@ const Game = {
     if (lv.night) this.drawNight(t);
     Scene.drawMotes(1 / 60, t);
 
-    if (this.mode === 'play' && this.press > .02) drawFingertip(ctx, this.fx, this.fy, cosmetic('finger', Save.d.equip.finger), t, .7 + .3 * this.press);
+    if (this.mode !== 'menu' && this.press > .02) drawFingertip(ctx, this.fx, this.fy, cosmetic('finger', Save.d.equip.finger), t, .7 + .3 * this.press);
     FX.drawRipples(ctx);
     FX.drawParts(ctx);
     Scene.drawSurface(t);

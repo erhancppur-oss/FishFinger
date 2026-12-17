@@ -341,7 +341,7 @@ const Game = {
     if (lv.night) this.drawNight(t);
     Scene.drawMotes(1 / 60, t);
 
-    if (this.mode === 'play' && this.press > .02) drawFingertip(ctx, this.fx, this.fy, cosmetic('finger', Save.d.equip.finger), t, .7 + .3 * this.press);
+    if (this.mode !== 'menu' && this.press > .02) drawFingertip(ctx, this.fx, this.fy, cosmetic('finger', Save.d.equip.finger), t, .7 + .3 * this.press);
     FX.drawRipples(ctx);
     FX.drawParts(ctx);
     Scene.drawSurface(t);

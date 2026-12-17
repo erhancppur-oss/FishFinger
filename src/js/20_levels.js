@@ -10,7 +10,7 @@ const MULT_TIERS = [
 const LEVELS = [
   {
     id: 'tank', unlockNeed: 0,
-    pal: { top: '#3fc6c0', mid: '#13808e', bot: '#0a4257', fog: 'rgba(170,240,235,', sand: ['#d9c79e', '#bfa97b', '#e8dcb8'], glow: '#c9fff6' },
+    pal: { top: '#2fd0e0', mid: '#1291b5', bot: '#0a4a70', fog: 'rgba(170,240,235,', sand: ['#d9c79e', '#bfa97b', '#e8dcb8'], glow: '#c9fff6' },
     tempo: 1.0, attackWindow: 1.0,
     shadowGap: [3.2, 6.0], firstShadow: 3.0,
     weights: { ray: 34, dolphin: 26, shark: 40 }, sharkRamp: 5,     // shark weight grows by sharkRamp per held second
