@@ -174,5 +174,26 @@ const Sfx = (() => {
     shock() { tone(70, 0.5, { type: 'sawtooth', vol: 0.3, lp: 1600 }); for (let i = 0; i < 12; i++) noise(0.03, { filter: 'highpass', freq: 5000, vol: 0.2, delay: i * 0.035 }); },
     whoosh(vol = 0.2) { noise(0.5, { filter: 'bandpass', freq: 300, to: 1400, q: 0.8, vol }); },
     click() { tone(880, 0.05, { vol: 0.08, type: 'triangle' }); },
+    /** Feeding frenzy: rising sparkly arpeggio over a bubbly swell. */
+    frenzy() {
+      noise(0.7, { filter: 'bandpass', freq: 500, to: 2600, q: 0.9, vol: 0.16 });
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.22, { vol: 0.09, type: 'triangle', delay: i * 0.055 }));
+      for (let i = 0; i < 6; i++) bubble(rand(0.4, 0.9));
+    },
+    pearl() { [1568, 2093, 2637].forEach((f, i) => tone(f, 0.35, { vol: 0.08, type: 'sine', delay: i * 0.07 })); tone(3136, 0.5, { vol: 0.04, delay: 0.2 }); },
+    /** Distant thunder: crack + long low rumble. */
+    thunder() {
+      noise(0.12, { filter: 'highpass', freq: 2500, vol: 0.25 });
+      noise(2.2, { filter: 'lowpass', freq: 380, to: 60, vol: 0.5, delay: 0.05, rate: 0.6 });
+      tone(48, 1.6, { to: 30, vol: 0.3, lp: 160, delay: 0.08 });
+    },
+    ink() { noise(0.45, { filter: 'lowpass', freq: 600, to: 120, vol: 0.3 }); tone(140, 0.3, { to: 60, vol: 0.2, lp: 400 }); },
+    /** Orca call: long gliding whistle. */
+    orca() { tone(900, 0.9, { to: 1500, vol: 0.06, slide: 0.5, attack: 0.1 }); tone(1500, 0.6, { to: 700, vol: 0.05, delay: 0.55, attack: 0.08 }); },
+    anglerSnap() { noise(0.06, { filter: 'highpass', freq: 2000, vol: 0.4 }); tone(150, 0.2, { to: 50, vol: 0.4, lp: 600 }); },
+    go() { tone(659, 0.12, { vol: 0.14, type: 'square', lp: 2500 }); tone(988, 0.3, { vol: 0.14, type: 'square', lp: 2500, delay: 0.1 }); },
+    tick() { tone(1200, 0.04, { vol: 0.07, type: 'triangle' }); },
+    fanfare() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.28, { vol: 0.11, type: 'triangle', delay: i * 0.11 })); },
+    star(i = 0) { tone(880 * Math.pow(1.26, i), 0.3, { vol: 0.12, type: 'triangle' }); tone(1760 * Math.pow(1.26, i), 0.2, { vol: 0.05, delay: 0.05 }); },
   };
 })();

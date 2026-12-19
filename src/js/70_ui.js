@@ -4,7 +4,7 @@
 const UI = {
   cardOpen: false, shopTab: 'bait', pickLv: 0, toastT: null,
 
-  show(id) { ['menu', 'how', 'pause', 'settings', 'shop', 'won', 'bitten'].forEach(s => $(s).classList.toggle('hidden', s !== id)); },
+  show(id) { ['menu', 'how', 'pause', 'settings', 'shop', 'won', 'bitten', 'chal', 'partySetup', 'partyEnd'].forEach(s => $(s).classList.toggle('hidden', s !== id)); },
   hideAll() { this.show(null); },
   hud(on) { $('hud').classList.toggle('hidden', !on); },
 
@@ -50,7 +50,9 @@ const UI = {
     $('bPlay').disabled = locked;
     $('lvDots').innerHTML = LEVELS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     $('mBest').textContent = fmt(Save.d.best); $('mCoins').textContent = fmt(Save.d.coins);
+    this.updateBadge();
   },
+  updateBadge() { const el = $('chDot'); if (el) el.classList.toggle('hidden', !Daily.claimable()); },
   pick(d) {
     this.pickLv = clamp(this.pickLv + d, 0, LEVELS.length - 1);
     Scene.setLevel(this.pickLv); Game.fish = [];
@@ -58,6 +60,9 @@ const UI = {
   },
 
   toMenu() {
+    if (Party.active) Party.quit();
+    $('partyHud').classList.add('hidden');
+    Game.cfg = null; Game.stage = null; Scene.setLevel(this.pickLv);
     Game.mode = 'menu'; Game.holding = false; Game.shark = null; Game.shadow = null; Game.jellies = []; Game.eels = [];
     FX.reset(); Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
     this.cardOpen = false; this.hud(false); this.show('menu'); this.renderMenu();
@@ -67,17 +72,109 @@ const UI = {
   play() {
     if (this.pickLv > Save.d.unlocked) return;
     Sfx.ensure(); Sfx.click();
-    if (!Save.d.howSeen) { this.showHow(true); return; }
+    if (!Save.d.howSeen) { this.howThen = () => this.play(); this.showHow(true); return; }
     Save.d.level = this.pickLv; Save.save();
     Scene.setLevel(this.pickLv);
+    Game.setup(this.pickLv, null);
     this.hideAll(); this.cardOpen = false;
     AdManager.banner(false);
     Game.mode = 'play'; Game.newRound();
     $('lvTag').textContent = T('lv' + this.pickLv + 'name');
   },
 
+  /** Start one challenge stage. */
+  playStage(i) {
+    if (!this.stageOpen(i)) return;
+    Sfx.ensure(); Sfx.click();
+    if (!Save.d.howSeen) { this.howThen = () => this.playStage(i); this.showHow(true); return; }
+    const st = STAGES[i];
+    Scene.setLevel(st.base); Game.fish = [];
+    Game.setup(st.base, i);
+    this.hideAll(); this.cardOpen = false;
+    AdManager.banner(false);
+    Game.mode = 'play'; Game.newRound();
+    $('lvTag').textContent = '★ ' + T('c_' + st.id);
+    this.toast(T('c_' + st.id + '_d'));
+  },
+  stageOpen(i) { return i === 0 || (Save.d.stars[i - 1] || 0) > 0; },
+  starStr(n, big) { let h = ''; for (let k = 0; k < 3; k++) h += k < n ? '★' : '<span class="off">★</span>'; return h; },
+
+  /* ---------------- challenges screen ---------------- */
+  chTab: 'daily',
+  openChal(tab) { Sfx.click(); if (tab) this.chTab = tab; this.show('chal'); this.renderChal(); },
+  renderChal() {
+    document.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === this.chTab));
+    const list = $('chList'); list.innerHTML = '';
+    if (this.chTab === 'daily') {
+      const d = Daily.ensure();
+      d.tasks.forEach((t, i) => {
+        const row = document.createElement('div'); row.className = 'task';
+        const pc = Math.round(t.prog / t.goal * 100);
+        row.innerHTML = `<div class="tx">${Daily.text(t)}<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(t.prog)} / ${fmt(t.goal)}</small></div>`;
+        const b = document.createElement('button');
+        if (t.claimed) { b.textContent = '✓ ' + T('claimed'); b.className = 'done'; b.disabled = true; }
+        else { b.innerHTML = `<i class="coin"></i>${Daily.reward(t)}`; b.disabled = t.prog < t.goal; if (!b.disabled) b.textContent = T('claim') + ' ' + Daily.reward(t); }
+        b.onclick = () => { const n = Daily.claim(i); if (n) { Sfx.bank(n); Haptics.play([0, 30], [0, 160]); this.toast('+' + n); this.renderChal(); this.renderMenu(); } };
+        row.appendChild(b); list.appendChild(row);
+      });
+      const bonus = document.createElement('div'); bonus.className = 'bonusRow';
+      bonus.innerHTML = `<i style="font-style:normal;font-size:26px">🎁</i><span>${T('allDaily', { n: DAILY_BONUS })}</span>`;
+      const bb = document.createElement('button'); bb.className = 'task'; bb.style.cssText = 'min-width:84px;padding:8px;border-radius:14px;border:2px solid #0b4a66;font-weight:900;background:var(--gold);color:var(--ink)';
+      if (d.bonus) { bb.textContent = '✓'; bb.disabled = true; } else { bb.textContent = T('claim'); bb.disabled = !Daily.allDone(); if (bb.disabled) bb.style.opacity = '.45'; }
+      bb.onclick = () => { const n = Daily.claimBonus(); if (n) { Sfx.fanfare(); this.toast('🎁 +' + n); this.renderChal(); this.renderMenu(); } };
+      bonus.appendChild(bb); list.appendChild(bonus);
+      const nd = document.createElement('p'); nd.style.cssText = 'text-align:center;font-size:13px;opacity:.7'; nd.textContent = T('newDay', { h: Daily.hoursLeft() }); list.appendChild(nd);
+    } else {
+      STAGES.forEach((st, i) => {
+        const open = this.stageOpen(i), stars = Save.d.stars[i] || 0;
+        const row = document.createElement('div'); row.className = 'task stage' + (open ? '' : ' locked');
+        row.innerHTML = `<div class="num">${i + 1}</div><div class="tx">${T('c_' + st.id)} <span class="stars">${this.starStr(stars)}</span><br><small>${open ? T('c_' + st.id + '_d') : '🔒 ' + T('stageLocked')}</small><br><small style="color:#8a6a00">${T('lv' + st.base + 'name')} · ★${st.stars[0]} ★★${st.stars[1]} ★★★${st.stars[2]}</small></div>`;
+        const b = document.createElement('button'); b.textContent = open ? '▶' : '🔒'; b.disabled = !open;
+        b.onclick = () => this.playStage(i);
+        row.appendChild(b); list.appendChild(row);
+      });
+    }
+  },
+
+  /* ---------------- party ---------------- */
+  openParty() {
+    Sfx.click(); this.show('partySetup');
+    Save.d.partyLv = clamp(Save.d.partyLv || 0, 0, Save.d.unlocked);
+    this.renderParty();
+  },
+  renderParty() {
+    const d = Save.d;
+    document.querySelectorAll('#ptPlayers button').forEach(b => b.classList.toggle('on', +b.dataset.v === d.partyPlayers));
+    document.querySelectorAll('#ptRounds button').forEach(b => b.classList.toggle('on', +b.dataset.v === d.partyRounds));
+    $('ptWorldName').textContent = T('lv' + d.partyLv + 'name');
+    $('ptPrev').disabled = d.partyLv <= 0; $('ptNext').disabled = d.partyLv >= d.unlocked;
+  },
+  startParty() {
+    Sfx.ensure(); Sfx.click(); Save.save();
+    this.hideAll(); this.cardOpen = false; this.hud(false);
+    AdManager.banner(false);
+    $('partyHud').classList.remove('hidden');
+    Party.start(Save.d.partyPlayers, Save.d.partyRounds, Save.d.partyLv);
+  },
+  showPartyEnd(rank) {
+    this.cardOpen = true; AdManager.banner(true);
+    $('partyHud').classList.add('hidden');
+    const top = rank[0], tie = rank.length > 1 && rank[1].total === top.total;
+    $('peTitle').textContent = tie ? T('pDraw') : T('pWins', { p: T('player', { n: top.i + 1 }) });
+    $('peTitle').style.color = tie ? '#0c7f99' : shade(top.col, -.2);
+    $('peList').innerHTML = rank.map((p, k) => `<div class="prow"><b>${k === 0 && !tie ? '👑' : (k + 1) + '.'}</b><i style="background:${p.col}"></i><span>${T('player', { n: p.i + 1 })}</span><b><i class="coin" style="width:16px;height:16px;border:none"></i>${fmt(p.total)}</b></div>`).join('');
+    this.show('partyEnd');
+  },
+  leaveParty(next) {
+    this.cardOpen = false; this.hideAll(); AdManager.banner(false);
+    AdManager.roundEnd(Save.d.totalGamesPlayed, () => {
+      if (next === 'menu') this.toMenu();
+      else this.startParty();
+    });
+  },
+
   showHow(thenPlay) {
-    this.howThenPlay = thenPlay; this.show('how');
+    this.howThenPlay = thenPlay; if (!thenPlay) this.howThen = null; this.show('how');
     document.querySelectorAll('[data-sil]').forEach(c => {
       c.width = 160; c.height = 92; const g = c.getContext('2d');
       g.clearRect(0, 0, 160, 92); g.fillStyle = 'rgba(0,0,0,.0)';
@@ -106,6 +203,13 @@ const UI = {
     $('wAmount').textContent = fmt(Game.banked);
     $('wClose').classList.toggle('hidden', !Game.closeCall);
     $('wBest').classList.toggle('hidden', !Game.newBest);
+    const stg = Game.stage != null;
+    $('wStars').classList.toggle('hidden', !stg);
+    if (stg) { $('wStars').innerHTML = this.starStr(Game.stageStars); for (let k = 0; k < Game.stageStars; k++) setTimeout(() => Sfx.star(k), 250 + k * 220); }
+    $('wStarCoins').classList.toggle('hidden', !(stg && Game.newStarCoins > 0));
+    if (stg && Game.newStarCoins > 0) $('wStarCoins').textContent = T('newStars', { n: Game.newStarCoins });
+    $('wStreak').classList.toggle('hidden', !(Game.streakPct > 0));
+    if (Game.streakPct > 0) $('wStreak').textContent = T('streak', { n: Save.d.streak, p: Game.streakPct });
     $('wTime').textContent = Game.holdTime.toFixed(1) + 's';
     $('wMult').textContent = 'x' + Game.maxMult;
     $('wDouble').disabled = Game.banked < 5;
@@ -116,6 +220,8 @@ const UI = {
     this.cardOpen = true; AdManager.banner(true);
     $('bLost').textContent = fmt(Game.lost);
     $('bRevive').classList.toggle('hidden', Game.reviveUsed || Game.lost < 1);
+    $('bStars').classList.toggle('hidden', Game.stage == null);
+    if (Game.stage != null) $('bStars').innerHTML = this.starStr(0);
     this.show('bitten');
   },
   /** Leave an end card: count the round (bitten), maybe show interstitial, then go on. */
@@ -214,7 +320,20 @@ bind('mSet', () => { Sfx.click(); $('sPrivacy').classList.toggle('hidden', !AdMa
 bind('sBack', () => { Sfx.click(); UI.show('menu'); });
 bind('sPrivacy', () => AdManager.showPrivacy());
 bind('mHow', () => { Sfx.click(); UI.showHow(false); });
-bind('howOk', () => { Save.d.howSeen = true; Save.save(); if (UI.howThenPlay) UI.play(); else UI.show('menu'); });
+bind('howOk', () => { Save.d.howSeen = true; Save.save(); if (UI.howThenPlay && UI.howThen) UI.howThen(); else UI.show('menu'); });
+bind('bChal', () => UI.openChal());
+bind('chBack', () => { Sfx.click(); UI.show('menu'); UI.renderMenu(); });
+document.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { UI.chTab = b.dataset.ctab; Sfx.click(); UI.renderChal(); }));
+bind('bParty', () => UI.openParty());
+bind('ptBack', () => { Sfx.click(); UI.show('menu'); UI.renderMenu(); });
+bind('ptStart', () => UI.startParty());
+bind('ptPrev', () => { Save.d.partyLv = Math.max(0, Save.d.partyLv - 1); Sfx.click(); UI.renderParty(); });
+bind('ptNext', () => { Save.d.partyLv = Math.min(Save.d.unlocked, Save.d.partyLv + 1); Sfx.click(); UI.renderParty(); });
+document.querySelectorAll('#ptPlayers button').forEach(b => b.addEventListener('click', () => { Save.d.partyPlayers = +b.dataset.v; Sfx.click(); UI.renderParty(); }));
+document.querySelectorAll('#ptRounds button').forEach(b => b.addEventListener('click', () => { Save.d.partyRounds = +b.dataset.v; Sfx.click(); UI.renderParty(); }));
+bind('peAgain', () => UI.leaveParty('again'));
+bind('peMenu', () => UI.leaveParty('menu'));
+bind('bPPause', () => pauseGame());
 bind('mMute', () => UI.toggle('mute'));
 document.querySelectorAll('[data-tog]').forEach(b => b.addEventListener('click', () => UI.toggle(b.dataset.tog)));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { UI.shopTab = b.dataset.tab; Sfx.click(); UI.renderShop(); }));
@@ -222,7 +341,10 @@ $('mLang').addEventListener('change', e => UI.setLang(e.target.value));
 $('sLang').addEventListener('change', e => UI.setLang(e.target.value));
 
 bind('bPause', () => pauseGame());
-bind('pResume', () => { Sfx.click(); Game.mode = 'play'; UI.hideAll(); });
+bind('pResume', () => {
+  Sfx.click(); UI.hideAll();
+  if (Party.active) { Game.mode = 'party'; $('partyHud').classList.remove('hidden'); } else Game.mode = 'play';
+});
 bind('pMenu', () => { Sfx.click(); UI.toMenu(); });
 
 bind('wDouble', () => {
@@ -248,6 +370,12 @@ bind('bAgain', () => UI.leaveCard('again'));
 bind('bMenu', () => UI.leaveCard('menu'));
 
 function pauseGame() {
+  if (Game.mode === 'party' && !UI.cardOpen) {
+    Party.releaseAll();                          // everyone holding banks
+    Game.mode = 'pause'; Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
+    $('partyHud').classList.add('hidden');
+    UI.show('pause'); return;
+  }
   if (Game.mode !== 'play' || UI.cardOpen) return;
   if (Game.holding) Game.up(Game.pointerId);     // lifting counts - never lose gold to a pause
   Game.mode = 'pause'; Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
@@ -256,8 +384,9 @@ function pauseGame() {
 
 /* Android back button: close overlays first; returns true if handled. */
 window.__back = () => {
-  if (!$('shop').classList.contains('hidden') || !$('settings').classList.contains('hidden') || !$('how').classList.contains('hidden')) { UI.show('menu'); UI.renderMenu(); return true; }
-  if (Game.mode === 'play' && !UI.cardOpen) { pauseGame(); return true; }
+  if (['shop', 'settings', 'how', 'chal', 'partySetup'].some(id => !$(id).classList.contains('hidden'))) { UI.show('menu'); UI.renderMenu(); return true; }
+  if (Party.active && UI.cardOpen) { UI.leaveParty('menu'); return true; }
+  if ((Game.mode === 'play' || Game.mode === 'party') && !UI.cardOpen) { pauseGame(); return true; }
   if (Game.mode === 'pause') { UI.toMenu(); return true; }
   if (UI.cardOpen) { UI.leaveCard('menu'); return true; }
   return false;
@@ -277,5 +406,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
   // debug/store-shot hooks: #play, #lv=2
   const h = location.hash;
   const m = h.match(/lv=(\d)/); if (m) { Save.d.unlocked = Math.max(Save.d.unlocked, +m[1]); UI.pickLv = +m[1]; Scene.setLevel(UI.pickLv); UI.renderMenu(); }
+  const ms = h.match(/stage=(\d+)/); if (ms) { Save.d.howSeen = true; for (let k = 0; k < +ms[1]; k++) Save.d.stars[k] = Math.max(1, Save.d.stars[k]); UI.playStage(+ms[1]); }
+  const mp = h.match(/party=(\d)/); if (mp) { Save.d.partyPlayers = +mp[1]; UI.startParty(); }
   requestAnimationFrame(frame);
 })();

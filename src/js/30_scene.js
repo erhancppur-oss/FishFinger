@@ -7,7 +7,7 @@ const Scene = (() => {
   let lv = LEVELS[0], lvIndex = 0;
   let floor = null;               // pre-rendered floor canvas (device px)
   let caus = [];                  // caustic patterns
-  let plants = [], anemones = [], neonRings = [], motes = [], rocks = [];
+  let plants = [], anemones = [], neonRings = [], motes = [], rocks = [], vents = [];
   let seed = 1;
   const srand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const sr = (a, b) => a + srand() * (b - a);
@@ -166,7 +166,7 @@ const Scene = (() => {
     const base = g.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .8);
     base.addColorStop(0, shade(p.sand[2], 0.05)); base.addColorStop(0.6, p.sand[0]); base.addColorStop(1, shade(p.sand[1], -0.3));
     g.fillStyle = base; g.fillRect(0, 0, W, H);
-    rocks = []; plants = []; anemones = []; neonRings = [];
+    rocks = []; plants = []; anemones = []; neonRings = []; vents = [];
 
     if (lv.id === 'tank') {
       // colourful aquarium gravel
@@ -200,6 +200,32 @@ const Scene = (() => {
       for (let i = 0; i < 7; i++) rock(g, sr(0, W), sr(0, H), sr(24, 60), '#3a4560');
       for (let i = 0; i < 3; i++) seaStar(g, sr(0, W), sr(0, H), sr(10, 16), '#8a5a7a');
       for (let i = 0; i < 5; i++) plantCluster(sr(0, W), sr(0, H), 8, ['#1f4a4a', '#2a5f55', '#174040']);
+    } else if (lv.id === 'wreck') {
+      speckle(g, W * H / 45, p.sand, .6, 1.6, .8);
+      sandRipples(g, 'rgba(60,50,30,.14)', 'rgba(255,255,255,.12)');
+      shipHull(g, W * .56, H * .5, Math.min(W, H) * .9);
+      anchor(g, W * .2, H * .78, 46);
+      chest(g, W * .78, H * .2, 54);
+      for (let i = 0; i < 4; i++) rock(g, sr(0, W), sr(0, H), sr(18, 34), '#6a7068');
+      for (let i = 0; i < 4; i++) shell(g, sr(0, W), sr(0, H), sr(6, 9));
+      for (let i = 0; i < 5; i++) plantCluster(sr(0, W), sr(0, H), 8, ['#2f7a4f', '#4f9a5a', '#1f5a3a']);
+    } else if (lv.id === 'arctic') {
+      speckle(g, W * H / 50, p.sand, .6, 1.6, .6);
+      for (let i = 0; i < 7; i++) iceSlab(g, sr(0, W), sr(0, H), sr(40, 90));
+      for (let i = 0; i < 6; i++) rock(g, sr(0, W), sr(0, H), sr(16, 30), '#8a9aa6');
+      for (let i = 0; i < 3; i++) seaStar(g, sr(0, W), sr(0, H), sr(10, 15), '#ff7a4a');
+      for (let i = 0; i < 3; i++) plantCluster(sr(0, W), sr(0, H), 6, ['#6a8a5a', '#8aa86a', '#4a6a40']);
+    } else if (lv.id === 'abyss') {
+      speckle(g, W * H / 40, p.sand, .6, 2, .9);
+      for (let i = 0; i < 9; i++) rock(g, sr(0, W), sr(0, H), sr(24, 66), '#262b36');
+      for (let i = 0; i < 3; i++) vents.push({ x: sr(W * .1, W * .9), y: sr(H * .15, H * .9), ph: sr(0, 7) });
+      for (const v of vents) { g.fillStyle = '#14161c'; g.beginPath(); g.arc(v.x, v.y, 16, 0, 7); g.fill(); g.fillStyle = '#ff6a2a'; g.beginPath(); g.arc(v.x, v.y, 5, 0, 7); g.fill(); }
+      for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(240,240,230,.5)'; g.beginPath(); g.ellipse(sr(0, W), sr(0, H), sr(3, 8), sr(1.5, 3), sr(0, 3), 0, 7); g.fill(); }  // bone-white tube worms
+    } else if (lv.id === 'storm') {
+      speckle(g, W * H / 45, p.sand, .6, 1.8, .8);
+      sandRipples(g, 'rgba(0,0,0,.16)', 'rgba(255,255,255,.1)');
+      for (let i = 0; i < 6; i++) rock(g, sr(0, W), sr(0, H), sr(22, 50), '#5a605c');
+      for (let i = 0; i < 6; i++) plantCluster(sr(0, W), sr(0, H), 9, ['#3a5a40', '#4a6a48', '#2a4a30']);
     } else {
       // neon: dark gravel with glowing stones
       speckle(g, W * H / 50, p.sand, .6, 1.6, .8);
@@ -220,6 +246,60 @@ const Scene = (() => {
     motes = [];
     const nm = lv.night ? 90 : 60;
     for (let i = 0; i < nm; i++) motes.push({ x: rand(0, W), y: rand(0, H), z: rand(0.2, 1), ph: rand(0, 7), glow: lv.night && Math.random() < 0.55 });
+  }
+
+  function shipHull(g, x, y, L) {
+    // the broken deck of a sunken sailing ship, seen from above, lying diagonally
+    g.save(); g.translate(x, y); g.rotate(-.55);
+    const w = L * .26;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(14, 18, L * .5, w, 0, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.ellipse(0, 0, L * .5, w, 0, 0, 7); g.clip();
+    for (let i = -8; i <= 8; i++) {                  // deck planks
+      const yy = i * w / 8;
+      g.fillStyle = shade(i % 2 ? '#6b4a2e' : '#7a5636', sr(-.15, .1)); g.fillRect(-L * .5, yy, L, w / 8 - 1.5);
+    }
+    g.strokeStyle = 'rgba(30,18,8,.5)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 26; i++) { const px = sr(-L * .5, L * .5), py = sr(-w, w); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py + w / 8 - 2); g.stroke(); }
+    g.fillStyle = 'rgba(10,20,20,.85)'; g.beginPath(); g.ellipse(L * .18, w * .1, L * .09, w * .35, .3, 0, 7); g.fill();   // hole in the deck
+    g.fillStyle = 'rgba(40,90,60,.35)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(sr(-L * .5, L * .5), sr(-w, w), sr(2, 8), 0, 7); g.fill(); }  // algae
+    g.restore();
+    g.strokeStyle = '#3f2a18'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, L * .5, w, 0, 0, 7); g.stroke();
+    g.fillStyle = '#4a3420'; g.beginPath(); g.arc(-L * .12, 0, 9, 0, 7); g.fill();                // mast stump
+    g.strokeStyle = '#5a4028'; g.lineWidth = 7; g.beginPath(); g.moveTo(-L * .12, 0); g.lineTo(-L * .62, w * 1.4); g.stroke();  // fallen mast
+    g.restore();
+  }
+  function anchor(g, x, y, r) {
+    g.save(); g.translate(x, y); g.rotate(.7); g.lineCap = 'round';
+    for (const pass of [0, 1]) {
+      g.strokeStyle = pass ? '#5a5a58' : 'rgba(0,0,0,.35)'; g.lineWidth = 7;
+      const o = pass ? 0 : 5;
+      g.beginPath(); g.moveTo(o, -r + o); g.lineTo(o, r * .7 + o); g.stroke();
+      g.beginPath(); g.arc(o, r * .1 + o, r * .65, .35, Math.PI - .35); g.stroke();
+      g.beginPath(); g.moveTo(-r * .35 + o, -r * .55 + o); g.lineTo(r * .35 + o, -r * .55 + o); g.stroke();
+      g.beginPath(); g.arc(o, -r - 6 + o, 7, 0, 7); g.stroke();
+    }
+    g.fillStyle = 'rgba(160,80,40,.45)'; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(sr(-6, 6), sr(-r, r), sr(2, 4), 0, 7); g.fill(); }
+    g.restore();
+  }
+  function chest(g, x, y, s) {
+    g.save(); g.translate(x, y); g.rotate(.25);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-s / 2 + 7, -s * .35 + 9, s, s * .7);
+    const gr = g.createLinearGradient(0, -s * .35, 0, s * .35); gr.addColorStop(0, '#9a6a3a'); gr.addColorStop(1, '#5a3a1e');
+    g.fillStyle = gr; g.fillRect(-s / 2, -s * .35, s, s * .7);
+    g.fillStyle = '#d9a83a'; g.fillRect(-s / 2, -s * .05, s, 6); g.fillRect(-s * .3, -s * .35, 5, s * .7); g.fillRect(s * .25, -s * .35, 5, s * .7);
+    for (let i = 0; i < 9; i++) { g.fillStyle = srand() < .5 ? '#ffd34d' : '#fff1a0'; g.beginPath(); g.arc(sr(-s * .6, s * .6), sr(s * .38, s * .6), sr(3, 5), 0, 7); g.fill(); }   // spilled coins
+    g.restore();
+  }
+  function iceSlab(g, x, y, r) {
+    const n = 7, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + sr(-.2, .2); pts.push([Math.cos(a) * r * sr(.7, 1.1), Math.sin(a) * r * sr(.7, 1.1)]); }
+    g.save(); g.translate(x, y);
+    g.fillStyle = 'rgba(40,90,130,.25)'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] + 8, p[1] + 10) : g.moveTo(p[0] + 8, p[1] + 10)); g.fill();
+    const gr = g.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(170,220,245,.85)');
+    g.fillStyle = gr; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(120,190,230,.7)'; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.moveTo(pts[0][0] * .5, pts[0][1] * .5); g.lineTo(pts[3][0] * .4, pts[3][1] * .4); g.lineTo(pts[5][0] * .6, pts[5][1] * .6); g.stroke();
+    g.restore();
   }
 
   function pick2(a) { return a[Math.floor(srand() * a.length)]; }
@@ -243,7 +323,7 @@ const Scene = (() => {
   function drawFloor(t) {
     ctx.drawImage(floor, 0, 0, W, H);
     // animated caustics on the floor: two layers moving in different directions
-    const k = lv.night ? 0.06 : lv.id === 'neon' ? 0.08 : 0.15;
+    const k = lv.id === 'abyss' ? 0.03 : lv.night ? 0.06 : lv.id === 'neon' ? 0.08 : lv.id === 'storm' ? 0.06 : lv.id === 'arctic' ? 0.18 : 0.15;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 2; i++) {
@@ -284,6 +364,13 @@ const Scene = (() => {
       }
       ctx.globalAlpha = 1; ctx.fillStyle = shade(a.col, -.3); ctx.beginPath(); ctx.arc(a.x, a.y, a.r * .28, 0, 7); ctx.fill();
     }
+    for (const v of vents) {                         // hydrothermal vents: shimmering warm bubbles
+      const pulse = .6 + .4 * Math.sin(t * 3 + v.ph);
+      const gr = ctx.createRadialGradient(v.x, v.y, 2, v.x, v.y, 40);
+      gr.addColorStop(0, `rgba(255,140,60,${.5 * pulse})`); gr.addColorStop(1, 'rgba(255,90,30,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(v.x, v.y, 40, 0, 7); ctx.fill();
+      for (let i = 0; i < 4; i++) { const k = (t * .6 + i / 4 + v.ph) % 1; ctx.fillStyle = `rgba(255,220,180,${.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(v.x + Math.sin(t * 2 + i) * 8 * k, v.y - k * 30, 2 + k * 3, 0, 7); ctx.fill(); }
+    }
     for (const r of neonRings) {
       const pulse = .55 + .45 * Math.sin(t * 2.2 + r.ph);
       ctx.save(); ctx.shadowColor = r.col; ctx.shadowBlur = 18 * pulse; ctx.strokeStyle = r.col; ctx.lineWidth = 4; ctx.globalAlpha = .5 + .5 * pulse;
@@ -320,7 +407,7 @@ const Scene = (() => {
   function drawSurface(t) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = lv.night ? 0.03 : 0.07;
+    ctx.globalAlpha = lv.night ? 0.03 : lv.storm ? 0.12 : 0.07;
     const c = caus[1], sc = 5.5, ox = t * 6, oy = t * 4;
     ctx.setTransform(DPR * sc, 0, 0, DPR * sc, ox * DPR, oy * DPR);
     ctx.fillStyle = c.pat; ctx.fillRect(-ox / sc - 2, -oy / sc - 2, W / sc + 4, H / sc + 4);

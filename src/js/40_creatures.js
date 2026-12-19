@@ -184,6 +184,21 @@ function silhouettePath(g, kind, s, ph) {
     g.beginPath(); g.moveTo(-s * .3, sw * s * .03); g.lineTo(-s * .5, sw * s * .1); g.stroke();   // caudal fin is a sweeping line
     return;
   }
+  if (kind === 'orca') {
+    // bulky rounded body, blunt head, big paddle flippers, wide flukes
+    const fl = 0.85 + 0.15 * Math.sin(ph);
+    g.moveTo(s * .5, 0);
+    g.quadraticCurveTo(s * .48, -s * .1, s * .3, -s * .13);
+    g.quadraticCurveTo(-s * .1, -s * .13, -s * .32, -s * .035);
+    g.lineTo(-s * .32, s * .035);
+    g.quadraticCurveTo(-s * .1, s * .13, s * .3, s * .13);
+    g.quadraticCurveTo(s * .48, s * .1, s * .5, 0); g.fill();
+    for (const k of [-1, 1]) { g.beginPath(); g.ellipse(s * .2, k * s * .2, s * .1, s * .055, k * .5, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(-s * .3, 0);
+    g.quadraticCurveTo(-s * .38, -s * .2 * fl, -s * .5, -s * .23 * fl); g.quadraticCurveTo(-s * .43, 0, -s * .5, s * .23 * fl);
+    g.quadraticCurveTo(-s * .38, s * .2 * fl, -s * .3, 0); g.fill();
+    return;
+  }
   if (kind === 'dolphin') {
     // chubby body, short beak, rounded flippers, WIDE horizontal flukes
     const fl = 0.85 + 0.15 * Math.sin(ph);                // flukes beat up/down
@@ -204,7 +219,7 @@ function silhouettePath(g, kind, s, ph) {
 
 function buildSilhouettes() {
   const blur = typeof ctx.filter === 'string';
-  for (const kind of ['ray', 'dolphin', 'shark']) {
+  for (const kind of ['ray', 'dolphin', 'shark', 'orca']) {
     SIL[kind] = [];
     for (let f = 0; f < SIL_FRAMES; f++) {
       const c = makeCanvas(SIL_SIZE, SIL_SIZE), g = c.getContext('2d');
@@ -229,7 +244,7 @@ class Shadow {
     this.x1 = px + Math.cos(a) * R; this.y1 = py + Math.sin(a) * R;
     this.x = this.x0; this.y = this.y0; this.ang = a;
     this.dur = kind === 'fake' ? rand(.8, 1.1) : rand(2.8, 3.6) / lv.tempo;
-    this.t = 0; this.size = (kind === 'ray' ? rand(230, 290) : kind === 'dolphin' ? rand(250, 300) : kind === 'fake' ? rand(160, 220) : rand(270, 320)) * Math.min(1.25, Math.max(.8, W / 420));
+    this.t = 0; this.size = (kind === 'ray' ? rand(230, 290) : kind === 'dolphin' ? rand(250, 300) : kind === 'orca' ? rand(320, 370) : kind === 'fake' ? rand(160, 220) : rand(270, 320)) * Math.min(1.25, Math.max(.8, W / 420));
     this.alpha = lv.shadowAlpha * (kind === 'fake' ? .8 : 1);
     this.ph = rand(0, 7); this.done = false; this.turnAt = rand(.42, .55);  // shark turns at ~half the pass
     this.gifted = false;
@@ -243,7 +258,7 @@ class Shadow {
     if (this.t >= this.dur) this.done = true;
   }
   fade() { const p = this.p; return clamp(Math.min(p / .18, (1 - p) / .18), 0, 1); }
-  draw(g) { drawSil(g, this.draw_kind, this.x, this.y, this.ang, this.size, this.ph, this.alpha * this.fade()); }
+  draw(g, boost = 1) { drawSil(g, this.draw_kind, this.x, this.y, this.ang, this.size, this.ph, Math.min(.85, this.alpha * boost) * this.fade()); }
 }
 
 function drawSil(g, kind, x, y, ang, size, ph, alpha) {
@@ -419,6 +434,119 @@ class Eel {
     const h = this.segs[0];
     g.shadowBlur = 0; g.fillStyle = '#111';
     g.beginPath(); g.arc(h[0] - sa * 5, h[1] + ca * 5, 2.2, 0, 7); g.arc(h[0] + sa * 5, h[1] - ca * 5, 2.2, 0, 7); g.fill();
+    g.restore();
+  }
+}
+
+/* ---------------- octopus ink cloud (wreck) ---------------- */
+class Ink {
+  constructor() {
+    this.x = rand(W * .15, W * .85); this.y = rand(H * .22, H * .78);
+    this.t = 0; this.life = rand(3.4, 4.4); this.R = Math.max(W, H) * rand(.36, .48); this.done = false;
+    this.blobs = Array.from({ length: 10 }, () => ({ a: rand(0, 7), d: rand(0, .55), r: rand(.32, .58), ph: rand(0, 7) }));
+  }
+  update(dt) { this.t += dt; if (this.t > this.life) this.done = true; }
+  draw(g, t) {
+    const k = this.t / this.life, grow = easeOut(clamp(this.t / .7, 0, 1)), a = k < .7 ? 1 : (1 - k) / .3;
+    g.save();
+    for (const b of this.blobs) {
+      const x = this.x + Math.cos(b.a + t * .15) * b.d * this.R * grow, y = this.y + Math.sin(b.a + t * .15) * b.d * this.R * grow;
+      const r = b.r * this.R * grow * (1 + .06 * Math.sin(t * 1.7 + b.ph));
+      const gr = g.createRadialGradient(x, y, r * .1, x, y, r);
+      gr.addColorStop(0, `rgba(14,8,24,${.94 * a})`); gr.addColorStop(.6, `rgba(20,12,34,${.7 * a})`); gr.addColorStop(1, 'rgba(20,12,34,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.restore();
+  }
+}
+
+/* ---------------- anglerfish (abyss): its lure creeps towards the finger ---------------- */
+class Angler {
+  constructor(fx, fy) {
+    const a = rand(0, Math.PI * 2), R = Math.hypot(W, H) * .55;
+    this.x = W / 2 + Math.cos(a) * R; this.y = H / 2 + Math.sin(a) * R;
+    this.ang = Math.atan2(fy - this.y, fx - this.x);
+    this.len = 120 * clamp(W / 420, .85, 1.3); this.t = 0; this.life = rand(8, 10);
+    this.mode = 'hunt'; this.mt = 0; this.alpha = 1; this.open = 0; this.done = false; this.ph = rand(0, 7);
+  }
+  get lx() { return this.x + Math.cos(this.ang) * this.len * .78 + Math.cos(this.ang + 1.57) * Math.sin(this.ph * .8) * 6; }
+  get ly() { return this.y + Math.sin(this.ang) * this.len * .78 + Math.sin(this.ang + 1.57) * Math.sin(this.ph * .8) * 6; }
+  update(dt, fx, fy, holding) {
+    this.t += dt; this.ph += dt * 3;
+    if (this.mode === 'hunt') {
+      const want = holding ? Math.atan2(fy - this.ly, fx - this.lx) : this.ang + Math.sin(this.t) * .3;
+      this.ang = angLerp(this.ang, want, clamp(dt * 1.3, 0, 1));
+      const sp = 34 + this.t * 3.5;
+      this.x += Math.cos(this.ang) * sp * dt; this.y += Math.sin(this.ang) * sp * dt;
+      if (this.t > this.life) { this.mode = 'leave'; this.mt = 0; }
+    } else if (this.mode === 'snap') {
+      this.mt += dt; this.open = this.mt < .12 ? this.mt / .12 : Math.max(0, 1 - (this.mt - .12) * 4);
+      if (this.mt > .45) { this.mode = 'leave'; this.mt = 0; }
+    } else {
+      this.mt += dt; this.ang += dt * 1.4;
+      this.x += Math.cos(this.ang) * 110 * dt; this.y += Math.sin(this.ang) * 110 * dt;
+      this.alpha = Math.max(0, 1 - this.mt / 1.4); if (this.alpha <= 0) this.done = true;
+    }
+  }
+  hits(fx, fy) { return this.mode === 'hunt' && dist(fx, fy, this.lx, this.ly) < 28; }
+  snap() { this.mode = 'snap'; this.mt = 0; }
+  draw(g, t) {
+    const s = this.len;
+    g.save(); g.globalAlpha = this.alpha;
+    g.translate(this.x, this.y); g.rotate(this.ang);
+    // body: dark, rimmed by faint blue light
+    const gr = g.createRadialGradient(-s * .05, 0, 2, 0, 0, s * .45);
+    gr.addColorStop(0, '#2a3446'); gr.addColorStop(1, '#0a0f18');
+    g.fillStyle = gr; g.strokeStyle = 'rgba(120,200,255,.35)'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(0, 0, s * .4, s * .3 * (1 + this.open * .15), 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-s * .36, 0); g.lineTo(-s * .62, -s * .16 + Math.sin(this.ph) * 4); g.lineTo(-s * .62, s * .16 + Math.sin(this.ph) * 4); g.closePath(); g.fill(); g.stroke();
+    // wide mouth with needle teeth (white, no gore)
+    const mw = s * .26, mo = s * .05 + this.open * s * .1;
+    g.fillStyle = '#05070c'; g.beginPath(); g.ellipse(s * .33, 0, mo, mw, 0, 0, 7); g.fill();
+    g.fillStyle = '#e8f2f6';
+    for (let i = -3; i <= 3; i++) { const y = i * mw / 3.6; g.beginPath(); g.moveTo(s * .33 + mo * .9, y - 2.5); g.lineTo(s * .33 + mo * .2, y); g.lineTo(s * .33 + mo * .9, y + 2.5); g.fill(); }
+    // eyes
+    g.fillStyle = '#cfe8ff'; for (const k of [-1, 1]) { g.beginPath(); g.arc(s * .18, k * s * .14, 3, 0, 7); g.fill(); }
+    g.restore();
+    // stalk + glowing lure (world coordinates)
+    const bx = this.x + Math.cos(this.ang) * s * .2, by = this.y + Math.sin(this.ang) * s * .2;
+    g.save(); g.globalAlpha = this.alpha;
+    g.strokeStyle = 'rgba(160,210,255,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + Math.cos(this.ang - .9) * s * .5, by + Math.sin(this.ang - .9) * s * .5, this.lx, this.ly); g.stroke();
+    const pul = .75 + .25 * Math.sin(t * 5 + this.ph);
+    const lg = g.createRadialGradient(this.lx, this.ly, 1, this.lx, this.ly, 34 * pul);
+    lg.addColorStop(0, 'rgba(240,255,255,1)'); lg.addColorStop(.25, 'rgba(120,255,230,.85)'); lg.addColorStop(1, 'rgba(60,200,255,0)');
+    g.fillStyle = lg; g.beginPath(); g.arc(this.lx, this.ly, 34 * pul, 0, 7); g.fill();
+    g.restore();
+  }
+}
+
+/* ---------------- pearl oyster: slide the finger onto it for bonus gold ---------------- */
+class Pearl {
+  constructor(fx, fy) {
+    const a = rand(0, Math.PI * 2), d = rand(95, 160);
+    this.x = clamp(fx + Math.cos(a) * d, 40, W - 40); this.y = clamp(fy + Math.sin(a) * d, H * .16, H - 60);
+    this.t = 0; this.life = 4.6; this.done = false; this.rot = rand(-.6, .6);
+  }
+  update(dt) { this.t += dt; if (this.t > this.life) this.done = true; }
+  hits(fx, fy) { return dist(fx, fy, this.x, this.y) < 38; }
+  draw(g, t) {
+    const pop = easeOut(clamp(this.t / .35, 0, 1)), left = this.life - this.t;
+    if (left < 1.2 && Math.sin(t * 22) < 0) return;              // blinks before it closes
+    g.save(); g.translate(this.x, this.y); g.rotate(this.rot); g.scale(pop, pop);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(4, 6, 24, 18, 0, 0, 7); g.fill();
+    const shell = (dy, flip) => {
+      const gr = g.createLinearGradient(0, -20, 0, 20); gr.addColorStop(0, '#d9c3e8'); gr.addColorStop(1, '#7a6290');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(0, dy, 23, 13, 0, flip ? 0 : Math.PI, flip ? Math.PI : 0); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(0, dy); g.lineTo(i * 9, dy + (flip ? 12 : -12)); g.stroke(); }
+    };
+    shell(-3, false); shell(3, true);
+    g.fillStyle = '#f4e8f8'; g.beginPath(); g.ellipse(0, 0, 18, 5, 0, 0, 7); g.fill();
+    const pg = g.createRadialGradient(-3, -3, 1, 0, 0, 9); pg.addColorStop(0, '#ffffff'); pg.addColorStop(.6, '#f2f0ff'); pg.addColorStop(1, '#b9b0d8');
+    g.fillStyle = pg; g.beginPath(); g.arc(0, 0, 8.5, 0, 7); g.fill();
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 + .5 * Math.sin(t * 6);
+    g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const an = i / 8 * 7 + t, r = i % 2 ? 3 : 15; g.lineTo(Math.cos(an) * r, Math.sin(an) * r - 4); } g.fill();
     g.restore();
   }
 }

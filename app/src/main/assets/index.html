@@ -114,6 +114,47 @@
   .item button.using { background: #fff; color: #0c7f99; }
   .item button.poor { opacity: .5; }
 
+  /* menu mode buttons */
+  .modeRow { display: flex; gap: 10px; }
+  .modeRow .btn { flex: 1; font-size: 17px; padding: 11px 6px; position: relative; }
+  .btn.violet { background: linear-gradient(180deg, #b48cff, #7a4fe0); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn.pink { background: linear-gradient(180deg, #ff8ac8, #e0508f); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .dot { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; animation: pulse 1s infinite; }
+
+  /* challenges */
+  #chCard { max-height: 100%; display: flex; flex-direction: column; }
+  #chList { overflow-y: auto; flex: 1; min-height: 120px; touch-action: pan-y; text-align: left; }
+  .task { padding: 9px 4px; border-bottom: 2px dashed rgba(6,36,58,.13); display: flex; align-items: center; gap: 10px; }
+  .task .tx { flex: 1; font-weight: 800; font-size: 15px; }
+  .task .bar { height: 8px; border-radius: 5px; background: rgba(6,36,58,.15); margin-top: 5px; overflow: hidden; }
+  .task .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3fe0b0, #ffc93c); }
+  .task small { font-size: 12px; font-weight: 800; color: #0c7f99; }
+  .task button { min-width: 84px; padding: 8px; border-radius: 14px; border: 2px solid #0b4a66; font-weight: 900; font-size: 14px; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 #0b4a66; }
+  .task button[disabled] { opacity: .45; }
+  .task button.done { background: #fff; color: #0c7f99; }
+  .stage .num { width: 34px; height: 34px; border-radius: 50%; background: #0c7f99; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stage.locked { opacity: .5; }
+  .task.stage button { min-width: 52px; }
+  .stars { color: #e8a400; font-size: 16px; letter-spacing: 1px; }
+  .stars .off { color: rgba(6,36,58,.2); }
+  .bonusRow { margin: 8px 0 2px; padding: 8px; border-radius: 14px; background: #fff3c4; font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .bonusRow span { flex: 1; text-align: left; }
+  .wStars { font-size: 34px; letter-spacing: 4px; color: #e8a400; text-shadow: 0 2px 0 #fff; }
+  .wStars .off { color: rgba(6,36,58,.18); }
+
+  /* party */
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 14px; border: 2px solid #0b4a66; background: #fff; font-weight: 900; font-size: 16px; color: var(--ink); }
+  .seg button.on { background: var(--gold); }
+  .plabel { text-align: left; font-weight: 900; font-size: 14px; margin: 10px 0 5px; color: #0c7f99; text-transform: uppercase; letter-spacing: .5px; }
+  #ptWorld { display: flex; align-items: center; gap: 8px; }
+  #ptWorld button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #0b4a66; background: #fff; font-weight: 900; font-size: 20px; color: var(--ink); flex-shrink: 0; }
+  #ptWorld b { flex: 1; font-size: 17px; }
+  #peList .prow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; font-weight: 900; font-size: 18px; border-bottom: 2px dashed rgba(6,36,58,.13); }
+  #peList .prow i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; border: 2px solid #0b4a66; }
+  #peList .prow span { flex: 1; text-align: left; }
+  #partyHud { position: fixed; left: calc(8px + var(--sal)); top: 50%; transform: translateY(-50%); }
+
   #toast { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); background: rgba(4,30,48,.9); border: 2px solid var(--foam); padding: 10px 18px; border-radius: 16px; font-weight: 900; font-size: 17px; pointer-events: none; transition: opacity .3s; opacity: 0; z-index: 50; text-align: center; max-width: 86%; }
   #toast.show { opacity: 1; }
 </style>
@@ -143,6 +184,10 @@
     <div id="lvlPick"><button id="lvPrev">‹</button><div id="lvCard"><b id="lvName"></b><small id="lvDesc"></small></div><button id="lvNext">›</button></div>
     <div id="lvDots"></div>
     <button class="btn aqua" id="bPlay" data-t="play"></button>
+    <div class="modeRow">
+      <button class="btn violet" id="bChal"><span data-t="challenges"></span><i class="dot hidden" id="chDot"></i></button>
+      <button class="btn pink" id="bParty" data-t="party"></button>
+    </div>
     <button class="btn" id="bShop" data-t="shop"></button>
     <div id="menuStats"><span>🏆 <b id="mBest">0</b></span><span><i class="coin"></i><b id="mCoins">0</b></span></div>
   </div>
@@ -162,7 +207,7 @@
       <div><canvas data-sil="dolphin"></canvas><span data-t="dolphin"></span></div>
       <div class="shark"><canvas data-sil="shark"></canvas><span data-t="shark"></span></div>
     </div>
-    <div class="steps"><div class="st"><i>⚡</i><span data-t="how4"></span></div></div>
+    <div class="steps"><div class="st"><i>⚡</i><span data-t="how4"></span></div><div class="st"><i>💎</i><span data-t="how5"></span></div></div>
     <button class="btn aqua" id="howOk" data-t="gotIt"></button>
   </div>
 </div>
@@ -208,7 +253,10 @@
     <h2 data-t="banked"></h2>
     <div id="wClose" class="badge hidden" data-t="closeCall"></div>
     <div class="bigscore"><i class="coin" style="width:30px;height:30px;vertical-align:-3px"></i><span id="wAmount">0</span></div>
+    <div id="wStars" class="wStars hidden"></div>
+    <div id="wStarCoins" class="newbest hidden"></div>
     <div id="wBest" class="newbest hidden" data-t="newBest"></div>
+    <div id="wStreak" class="newbest hidden"></div>
     <div class="kv"><span data-t="held"></span><b id="wTime">0s</b></div>
     <div class="kv"><span data-t="maxMult"></span><b id="wMult">x1</b></div>
     <button class="btn mint" id="wDouble"><span data-t="doubleAd"></span><small data-t="watchAd"></small></button>
@@ -223,11 +271,49 @@
     <h2 class="bad" data-t="bittenTitle"></h2>
     <p data-t="bittenText"></p>
     <div class="bigscore lost"><span id="bLost">0</span></div>
+    <div id="bStars" class="wStars hidden"></div>
     <button class="btn mint" id="bRevive"><span data-t="revive"></span><small data-t="watchAd"></small></button>
     <button class="btn aqua" id="bAgain" data-t="again"></button>
     <button class="btn white" id="bMenu" data-t="menu"></button>
   </div>
 </div>
+
+<!-- challenges: daily tasks + stages -->
+<div id="chal" class="screen hidden">
+  <div class="card" id="chCard">
+    <h2 data-t="challenges"></h2>
+    <div class="tabs"><button data-ctab="daily" class="on" data-t="daily"></button><button data-ctab="stages" data-t="stages"></button></div>
+    <div id="chList"></div>
+    <button class="btn" id="chBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- party setup -->
+<div id="partySetup" class="screen hidden">
+  <div class="card">
+    <h2 data-t="partyTitle"></h2>
+    <p style="font-size:14px" data-t="partyDesc"></p>
+    <div class="plabel" data-t="players"></div>
+    <div class="seg" id="ptPlayers"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+    <div class="plabel" data-t="rounds"></div>
+    <div class="seg" id="ptRounds"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
+    <div class="plabel" data-t="world"></div>
+    <div id="ptWorld"><button id="ptPrev">‹</button><b id="ptWorldName"></b><button id="ptNext">›</button></div>
+    <button class="btn pink" id="ptStart" data-t="start"></button>
+    <button class="btn white" id="ptBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- party results -->
+<div id="partyEnd" class="screen hidden">
+  <div class="card">
+    <h2 id="peTitle"></h2>
+    <div id="peList"></div>
+    <button class="btn pink" id="peAgain" data-t="rematch"></button>
+    <button class="btn white" id="peMenu" data-t="menu"></button>
+  </div>
+</div>
+<div id="partyHud" class="hidden"><button class="iconbtn" id="bPPause">II</button></div>
 
 <div id="toast"></div>
 
@@ -288,7 +374,10 @@ const Save = {
     lang: null, mute: false, vib: true, howSeen: false,
     owned: { bait: ['flakes'], water: ['classic'], finger: ['bare'] },
     equip: { bait: 'flakes', water: 'classic', finger: 'bare' },
-    bestByLevel: [0, 0, 0, 0], closeCalls: 0,
+    bestByLevel: [0, 0, 0, 0, 0, 0, 0, 0], closeCalls: 0,
+    streak: 0, bestStreak: 0,
+    stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    daily: null, partyPlayers: 2, partyRounds: 5, partyLv: 0,
   },
   load() {
     try {
@@ -297,6 +386,10 @@ const Save = {
         const o = JSON.parse(raw);
         for (const k in o) this.d[k] = o[k];
       }
+      // older saves had fewer levels / stages
+      while (this.d.bestByLevel.length < 8) this.d.bestByLevel.push(0);
+      if (!Array.isArray(this.d.stars)) this.d.stars = [];
+      while (this.d.stars.length < 12) this.d.stars.push(0);
     } catch (e) { /* first run or private mode */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); } catch (e) { } },
@@ -549,6 +642,278 @@ function T(key, vars) {
 }
 
 /* ============================================================
+ * Localisation for 1.1: new worlds, challenges, daily tasks, party mode.
+ * Merged into STR at load time.
+ * ============================================================ */
+const STR_MORE = {
+  tr: {
+    challenges: 'GÖREVLER', party: 'PARTİ 👥', daily: 'Günlük', stages: 'Meydan Okuma', claim: 'Al', claimed: 'Alındı',
+    allDaily: 'Üçünü de bitir: +{n} altın sandık', newDay: 'Yeni görevler {h} saat sonra', taskDone: 'Görev tamamlandı!',
+    d_bank: 'Tek turda {n} altın kasala', d_close: '{n} kez Kıl Payı yap', d_hold: 'Tek turda {n} sn tut', d_x10: '{n} kez x10 çarpana ulaş',
+    d_dolphin: '{n} yunus hediyesi topla', d_rare: '{n} nadir balık yakala', d_pearl: '{n} inci topla', d_frenzy: '{n} kez Yem Çılgınlığı başlat',
+    d_win: '{n} tur kasala', d_dodge: '{n} köpekbalığı saldırısından kaç', d_total: 'Toplam {n} altın kasala', d_party: '{n} parti maçı oyna',
+    d_stage: '{n} meydan okumada yıldız kazan',
+    lv4name: 'Batık Gemi', lv4desc: 'Ahtapot mürekkebi gölgeleri gizler. Kalp atışını dinle!',
+    lv5name: 'Kutup Buzu', lv5desc: 'Orkalar korkutucu ama dost: balıkları çılgına çevirir.',
+    lv6name: 'Uçurum', lv6desc: 'Zifiri karanlık. Fener balığının ışığına parmağını yaklaştırma!',
+    lv7name: 'Fırtına', lv7desc: 'Gölgeler sadece şimşekte görünür. Son sınav!',
+    orca: 'Orka', frenzy: 'YEM ÇILGINLIĞI! x2', orcaPass: 'Orka geçti! Balıklar çıldırdı!', pearlGot: 'İnci! +{n}',
+    inkWarn: 'Mürekkep bulutu!', anglerWarn: 'Fener balığı yaklaşıyor, kaçın!', anglerHit: 'Haps! Fener balığı -{n}',
+    touchAgain: 'TEKRAR BAS!', dodged: 'Kaçtın! {n}', streak: '🔥 {n} tur seri · +%{p}', newStars: '+{n} altın: yeni yıldızlar!',
+    stageLocked: 'Önceki meydan okumada yıldız kazan',
+    how5: 'İncilerin üstüne kaydır, altın çılgınlıkta kazanç 2 katı! Kalp hızlanırsa köpekbalığıdır.',
+    c_blind: 'Kör Su', c_blind_d: 'Gölgeler görünmez. Kalp hızlanırsa köpekbalığı!',
+    c_sharkstorm: 'Köpekbalığı Fırtınası', c_sharkstorm_d: 'Her gölge köpekbalığı. Altın 2 kat!',
+    c_iron: 'Demir Parmak', c_iron_d: 'Saldırıda çek, sonra hemen tekrar bas: altın sende kalır!',
+    c_jellyfield: 'Denizanası Tarlası', c_jellyfield_d: 'Her yer denizanası. Parmağını gezdir. Altın 1.5 kat.',
+    c_turbo: 'Turbo', c_turbo_d: 'Her şey çok hızlı, tepki süresi kısa.',
+    c_fakeout: 'Sahte Gölgeler', c_fakeout_d: 'Gölgelerin çoğu sahte. Paniğe kapılma!',
+    c_powergrid: 'Elektrik Şebekesi', c_powergrid_d: 'Yılanbalıkları sık sık geçer. Hattan çekil!',
+    c_goldrush: 'Altın Akını', c_goldrush_d: 'Nadir balık ve inci yağmuru!',
+    c_inkbomb: 'Mürekkep Bombası', c_inkbomb_d: 'Ahtapot durmadan mürekkep püskürtür.',
+    c_orcaparade: 'Orka Geçidi', c_orcaparade_d: 'Orkalar çılgınlık getirir, köpekbalığını ayırt et!',
+    c_lightsout: 'Işıklar Söndü', c_lightsout_d: 'Fener balıkları her yerde, gölgeler zar zor görünür.',
+    c_eyestorm: 'Fırtınanın Gözü', c_eyestorm_d: 'En hızlı fırtına. Altın 1.5 kat.',
+    partyTitle: 'Parti Modu', partyDesc: 'Tek telefonda 2–4 kişi. Herkes kendi bölgesinde parmağını tutar. Köpekbalığı en açgözlüye saldırır: zamanında çek! Son çeken +%25 alır. Turların sonunda en çok altın kazanır.',
+    players: 'Oyuncular', rounds: 'Turlar', world: 'Dünya', start: 'BAŞLA', pReady: 'Buraya bas ve tut', pWaiting: 'Herkesin basması bekleniyor',
+    pGo: 'BAŞLA!', pRound: 'Tur {n}/{m}', pLast: 'Son çeken! +%25', pBitten: 'ÇAT!', pBanked: 'Kasada', pWins: '{p} KAZANDI!', pDraw: 'Berabere!',
+    rematch: 'RÖVANŞ', player: 'O{n}', pTotal: 'Toplam', pRoundOver: 'Tur bitti',
+  },
+  en: {
+    challenges: 'CHALLENGES', party: 'PARTY 👥', daily: 'Daily', stages: 'Stages', claim: 'Claim', claimed: 'Done',
+    allDaily: 'Finish all three: +{n} gold chest', newDay: 'New tasks in {h}h', taskDone: 'Task complete!',
+    d_bank: 'Bank {n} gold in one round', d_close: 'Get {n} Close Calls', d_hold: 'Hold for {n}s in one round', d_x10: 'Reach x10 {n} times',
+    d_dolphin: 'Collect {n} dolphin gifts', d_rare: 'Catch {n} rare fish', d_pearl: 'Grab {n} pearls', d_frenzy: 'Trigger {n} feeding frenzies',
+    d_win: 'Bank {n} rounds', d_dodge: 'Escape {n} shark attacks', d_total: 'Bank {n} gold in total', d_party: 'Play {n} party match',
+    d_stage: 'Earn stars in {n} challenge stages',
+    lv4name: 'Shipwreck', lv4desc: 'Octopus ink hides the shadows. Listen to the heartbeat!',
+    lv5name: 'Arctic Ice', lv5desc: 'Orcas look scary but are friends: they whip fish into a frenzy.',
+    lv6name: 'The Abyss', lv6desc: "Pitch black. Keep your finger away from the anglerfish's lure!",
+    lv7name: 'Storm', lv7desc: 'Shadows only show in lightning flashes. The final test!',
+    orca: 'Orca', frenzy: 'FEEDING FRENZY! x2', orcaPass: 'Orca! The fish go wild!', pearlGot: 'Pearl! +{n}',
+    inkWarn: 'Ink cloud!', anglerWarn: 'Anglerfish coming, dodge the light!', anglerHit: 'Gulp! Anglerfish -{n}',
+    touchAgain: 'TOUCH AGAIN!', dodged: 'Dodged! {n}', streak: '🔥 Streak {n} · +{p}%', newStars: '+{n} gold for new stars!',
+    stageLocked: 'Earn a star in the previous stage',
+    how5: 'Slide onto pearls, golden frenzies pay double! A racing heartbeat means shark.',
+    c_blind: 'Blind Water', c_blind_d: 'Shadows are invisible. A racing heartbeat means shark!',
+    c_sharkstorm: 'Shark Storm', c_sharkstorm_d: 'Every shadow is a shark. Double gold!',
+    c_iron: 'Iron Finger', c_iron_d: 'Lift on the attack, then touch again fast: you keep your gold!',
+    c_jellyfield: 'Jelly Field', c_jellyfield_d: 'Jellyfish everywhere. Keep moving. Gold x1.5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Everything is fast, reaction time is short.',
+    c_fakeout: 'Fake-out', c_fakeout_d: "Most shadows are fakes. Don't panic!",
+    c_powergrid: 'Power Grid', c_powergrid_d: 'Eels pass all the time. Step off the line!',
+    c_goldrush: 'Gold Rush', c_goldrush_d: 'Rare fish and pearls galore!',
+    c_inkbomb: 'Ink Bomb', c_inkbomb_d: 'The octopus never stops inking.',
+    c_orcaparade: 'Orca Parade', c_orcaparade_d: 'Orcas bring frenzies. Tell the shark apart!',
+    c_lightsout: 'Lights Out', c_lightsout_d: 'Anglerfish everywhere, shadows barely visible.',
+    c_eyestorm: 'Eye of the Storm', c_eyestorm_d: 'The fastest storm. Gold x1.5.',
+    partyTitle: 'Party Mode', partyDesc: 'One phone, 2–4 players. Everyone holds a finger in their own zone. The shark goes for the greediest: lift in time! The last one to lift gets +25%. Most gold after all rounds wins.',
+    players: 'Players', rounds: 'Rounds', world: 'World', start: 'START', pReady: 'Press & hold here', pWaiting: 'Waiting for everyone',
+    pGo: 'GO!', pRound: 'Round {n}/{m}', pLast: 'Last one in! +25%', pBitten: 'SNAP!', pBanked: 'Banked', pWins: '{p} WINS!', pDraw: 'Draw!',
+    rematch: 'REMATCH', player: 'P{n}', pTotal: 'Total', pRoundOver: 'Round over',
+  },
+  es: {
+    challenges: 'RETOS', party: 'FIESTA 👥', daily: 'Diarios', stages: 'Etapas', claim: 'Cobrar', claimed: 'Hecho',
+    allDaily: 'Completa los tres: cofre de +{n} oro', newDay: 'Nuevas tareas en {h} h', taskDone: '¡Tarea completada!',
+    d_bank: 'Guarda {n} de oro en una ronda', d_close: 'Consigue {n} Por los pelos', d_hold: 'Mantén {n} s en una ronda', d_x10: 'Llega a x10 {n} veces',
+    d_dolphin: 'Recoge {n} regalos de delfín', d_rare: 'Atrapa {n} peces raros', d_pearl: 'Coge {n} perlas', d_frenzy: 'Provoca {n} frenesís',
+    d_win: 'Guarda {n} rondas', d_dodge: 'Escapa de {n} ataques de tiburón', d_total: 'Guarda {n} de oro en total', d_party: 'Juega {n} partida de fiesta',
+    d_stage: 'Gana estrellas en {n} etapas',
+    lv4name: 'Naufragio', lv4desc: 'La tinta del pulpo oculta las sombras. ¡Escucha el latido!',
+    lv5name: 'Hielo ártico', lv5desc: 'Las orcas asustan pero son amigas: desatan un frenesí.',
+    lv6name: 'El abismo', lv6desc: '¡Oscuridad total. Aleja el dedo de la luz del rape!',
+    lv7name: 'Tormenta', lv7desc: 'Las sombras solo se ven con los relámpagos. ¡La prueba final!',
+    orca: 'Orca', frenzy: '¡FRENESÍ! x2', orcaPass: '¡Orca! ¡Los peces enloquecen!', pearlGot: '¡Perla! +{n}',
+    inkWarn: '¡Nube de tinta!', anglerWarn: '¡Viene un rape, esquiva la luz!', anglerHit: '¡Ñam! Rape -{n}',
+    touchAgain: '¡TOCA OTRA VEZ!', dodged: '¡Esquivado! {n}', streak: '🔥 Racha {n} · +{p}%', newStars: '¡+{n} de oro por estrellas nuevas!',
+    stageLocked: 'Gana una estrella en la etapa anterior',
+    how5: '¡Desliza sobre las perlas; el frenesí dorado paga doble! Latido acelerado = tiburón.',
+    c_blind: 'Agua ciega', c_blind_d: 'Las sombras son invisibles. ¡Latido acelerado = tiburón!',
+    c_sharkstorm: 'Tormenta de tiburones', c_sharkstorm_d: 'Cada sombra es un tiburón. ¡Oro doble!',
+    c_iron: 'Dedo de hierro', c_iron_d: '¡Levanta en el ataque y vuelve a tocar rápido: conservas el oro!',
+    c_jellyfield: 'Campo de medusas', c_jellyfield_d: 'Medusas por todas partes. Muévete. Oro x1,5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Todo va rapidísimo, poco tiempo de reacción.',
+    c_fakeout: 'Engaño', c_fakeout_d: 'La mayoría de sombras son falsas. ¡Sin pánico!',
+    c_powergrid: 'Red eléctrica', c_powergrid_d: 'Las anguilas pasan sin parar. ¡Sal de la línea!',
+    c_goldrush: 'Fiebre del oro', c_goldrush_d: '¡Lluvia de peces raros y perlas!',
+    c_inkbomb: 'Bomba de tinta', c_inkbomb_d: 'El pulpo no para de soltar tinta.',
+    c_orcaparade: 'Desfile de orcas', c_orcaparade_d: 'Las orcas traen frenesí. ¡Distingue al tiburón!',
+    c_lightsout: 'Apagón', c_lightsout_d: 'Rapes por todas partes, sombras casi invisibles.',
+    c_eyestorm: 'Ojo de la tormenta', c_eyestorm_d: 'La tormenta más rápida. Oro x1,5.',
+    partyTitle: 'Modo fiesta', partyDesc: 'Un móvil, 2–4 jugadores. Cada uno mantiene el dedo en su zona. El tiburón va a por el más codicioso: ¡levanta a tiempo! El último en levantar gana +25%. Gana quien tenga más oro al final.',
+    players: 'Jugadores', rounds: 'Rondas', world: 'Mundo', start: 'EMPEZAR', pReady: 'Mantén aquí', pWaiting: 'Esperando a todos',
+    pGo: '¡YA!', pRound: 'Ronda {n}/{m}', pLast: '¡El último! +25%', pBitten: '¡ÑAC!', pBanked: 'Guardado', pWins: '¡GANA {p}!', pDraw: '¡Empate!',
+    rematch: 'REVANCHA', player: 'J{n}', pTotal: 'Total', pRoundOver: 'Fin de ronda',
+  },
+  de: {
+    challenges: 'HERAUSFORDERUNGEN', party: 'PARTY 👥', daily: 'Täglich', stages: 'Stufen', claim: 'Holen', claimed: 'Erledigt',
+    allDaily: 'Alle drei schaffen: +{n} Gold-Truhe', newDay: 'Neue Aufgaben in {h} Std.', taskDone: 'Aufgabe geschafft!',
+    d_bank: 'Sichere {n} Gold in einer Runde', d_close: 'Schaffe {n}× Knapp', d_hold: 'Halte {n} s in einer Runde', d_x10: 'Erreiche {n}× x10',
+    d_dolphin: 'Sammle {n} Delfin-Geschenke', d_rare: 'Fange {n} seltene Fische', d_pearl: 'Schnapp dir {n} Perlen', d_frenzy: 'Löse {n} Fressrausch aus',
+    d_win: 'Sichere {n} Runden', d_dodge: 'Entkomme {n} Hai-Angriffen', d_total: 'Sichere insgesamt {n} Gold', d_party: 'Spiele {n} Party-Match',
+    d_stage: 'Hole Sterne in {n} Stufen',
+    lv4name: 'Schiffswrack', lv4desc: 'Tintenwolken verstecken die Schatten. Hör auf den Herzschlag!',
+    lv5name: 'Arktiseis', lv5desc: 'Orcas sehen gruselig aus, sind aber Freunde: sie lösen Fressrausch aus.',
+    lv6name: 'Die Tiefsee', lv6desc: 'Stockdunkel. Halte den Finger vom Licht des Anglerfischs fern!',
+    lv7name: 'Sturm', lv7desc: 'Schatten sieht man nur im Blitz. Die letzte Prüfung!',
+    orca: 'Orca', frenzy: 'FRESSRAUSCH! x2', orcaPass: 'Orca! Die Fische drehen durch!', pearlGot: 'Perle! +{n}',
+    inkWarn: 'Tintenwolke!', anglerWarn: 'Anglerfisch! Weich dem Licht aus!', anglerHit: 'Schnapp! Anglerfisch -{n}',
+    touchAgain: 'WIEDER DRÜCKEN!', dodged: 'Ausgewichen! {n}', streak: '🔥 Serie {n} · +{p}%', newStars: '+{n} Gold für neue Sterne!',
+    stageLocked: 'Hole einen Stern in der vorigen Stufe',
+    how5: 'Wisch auf Perlen, im goldenen Fressrausch gibt es doppelt! Rasendes Herz = Hai.',
+    c_blind: 'Blindes Wasser', c_blind_d: 'Schatten sind unsichtbar. Rasendes Herz = Hai!',
+    c_sharkstorm: 'Haisturm', c_sharkstorm_d: 'Jeder Schatten ist ein Hai. Doppeltes Gold!',
+    c_iron: 'Eiserner Finger', c_iron_d: 'Beim Angriff heben, dann schnell wieder drücken: das Gold bleibt!',
+    c_jellyfield: 'Quallenfeld', c_jellyfield_d: 'Überall Quallen. Bleib in Bewegung. Gold x1,5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Alles ist schnell, wenig Reaktionszeit.',
+    c_fakeout: 'Täuschung', c_fakeout_d: 'Die meisten Schatten sind falsch. Keine Panik!',
+    c_powergrid: 'Stromnetz', c_powergrid_d: 'Ständig ziehen Aale vorbei. Runter von der Linie!',
+    c_goldrush: 'Goldrausch', c_goldrush_d: 'Seltene Fische und Perlen in Hülle und Fülle!',
+    c_inkbomb: 'Tintenbombe', c_inkbomb_d: 'Der Krake hört nie auf zu tinten.',
+    c_orcaparade: 'Orca-Parade', c_orcaparade_d: 'Orcas bringen Fressrausch. Erkenne den Hai!',
+    c_lightsout: 'Licht aus', c_lightsout_d: 'Überall Anglerfische, Schatten kaum sichtbar.',
+    c_eyestorm: 'Auge des Sturms', c_eyestorm_d: 'Der schnellste Sturm. Gold x1,5.',
+    partyTitle: 'Party-Modus', partyDesc: 'Ein Handy, 2–4 Spieler. Jeder hält einen Finger in seiner Zone. Der Hai holt sich den Gierigsten: rechtzeitig heben! Wer zuletzt hebt, bekommt +25%. Am Ende gewinnt das meiste Gold.',
+    players: 'Spieler', rounds: 'Runden', world: 'Welt', start: 'START', pReady: 'Hier drücken & halten', pWaiting: 'Warte auf alle',
+    pGo: 'LOS!', pRound: 'Runde {n}/{m}', pLast: 'Als Letzter drin! +25%', pBitten: 'SCHNAPP!', pBanked: 'Gesichert', pWins: '{p} GEWINNT!', pDraw: 'Unentschieden!',
+    rematch: 'REVANCHE', player: 'S{n}', pTotal: 'Gesamt', pRoundOver: 'Runde vorbei',
+  },
+  fr: {
+    challenges: 'DÉFIS', party: 'FÊTE 👥', daily: 'Du jour', stages: 'Étapes', claim: 'Prendre', claimed: 'Fait',
+    allDaily: 'Finis les trois : coffre de +{n} or', newDay: 'Nouvelles missions dans {h} h', taskDone: 'Mission accomplie !',
+    d_bank: 'Mets {n} or en banque en une manche', d_close: 'Réussis {n} De justesse', d_hold: 'Tiens {n} s en une manche', d_x10: 'Atteins x10 {n} fois',
+    d_dolphin: 'Récupère {n} cadeaux de dauphin', d_rare: 'Attrape {n} poissons rares', d_pearl: 'Prends {n} perles', d_frenzy: 'Déclenche {n} frénésies',
+    d_win: 'Mets {n} manches en banque', d_dodge: 'Échappe à {n} attaques de requin', d_total: 'Mets {n} or en banque au total', d_party: 'Joue {n} partie en fête',
+    d_stage: 'Gagne des étoiles dans {n} étapes',
+    lv4name: 'Épave', lv4desc: "L'encre de pieuvre cache les ombres. Écoute le cœur !",
+    lv5name: 'Banquise', lv5desc: 'Les orques font peur mais sont amies : elles déclenchent la frénésie.',
+    lv6name: 'Les abysses', lv6desc: 'Nuit noire. Éloigne ton doigt de la lumière de la baudroie !',
+    lv7name: 'Tempête', lv7desc: "Les ombres n'apparaissent qu'aux éclairs. L'épreuve finale !",
+    orca: 'Orque', frenzy: 'FRÉNÉSIE ! x2', orcaPass: 'Une orque ! Les poissons s’affolent !', pearlGot: 'Perle ! +{n}',
+    inkWarn: "Nuage d'encre !", anglerWarn: 'Baudroie en approche, évite la lumière !', anglerHit: 'Gloups ! Baudroie -{n}',
+    touchAgain: 'RETOUCHE !', dodged: 'Esquivé ! {n}', streak: '🔥 Série {n} · +{p} %', newStars: '+{n} or pour les nouvelles étoiles !',
+    stageLocked: "Gagne une étoile à l'étape précédente",
+    how5: 'Glisse sur les perles, la frénésie dorée paie double ! Cœur qui s’emballe = requin.',
+    c_blind: 'Eau aveugle', c_blind_d: 'Les ombres sont invisibles. Cœur qui s’emballe = requin !',
+    c_sharkstorm: 'Tempête de requins', c_sharkstorm_d: 'Chaque ombre est un requin. Or double !',
+    c_iron: 'Doigt de fer', c_iron_d: "Lève à l'attaque puis retouche vite : tu gardes ton or !",
+    c_jellyfield: 'Champ de méduses', c_jellyfield_d: 'Des méduses partout. Bouge. Or x1,5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Tout va très vite, peu de temps pour réagir.',
+    c_fakeout: 'Leurres', c_fakeout_d: 'La plupart des ombres sont fausses. Pas de panique !',
+    c_powergrid: 'Réseau électrique', c_powergrid_d: 'Les anguilles passent sans cesse. Sors de la ligne !',
+    c_goldrush: 'Ruée vers l’or', c_goldrush_d: 'Poissons rares et perles à gogo !',
+    c_inkbomb: "Bombe d'encre", c_inkbomb_d: "La pieuvre n'arrête pas d'encrer.",
+    c_orcaparade: 'Parade d’orques', c_orcaparade_d: 'Les orques amènent la frénésie. Repère le requin !',
+    c_lightsout: 'Extinction', c_lightsout_d: 'Des baudroies partout, ombres à peine visibles.',
+    c_eyestorm: 'Œil de la tempête', c_eyestorm_d: 'La tempête la plus rapide. Or x1,5.',
+    partyTitle: 'Mode fête', partyDesc: 'Un téléphone, 2 à 4 joueurs. Chacun garde un doigt dans sa zone. Le requin vise le plus gourmand : lève à temps ! Le dernier à lever gagne +25 %. Le plus d’or après toutes les manches gagne.',
+    players: 'Joueurs', rounds: 'Manches', world: 'Monde', start: 'JOUER', pReady: 'Appuie et tiens ici', pWaiting: 'On attend tout le monde',
+    pGo: 'PARTEZ !', pRound: 'Manche {n}/{m}', pLast: 'Le dernier ! +25 %', pBitten: 'CROC !', pBanked: 'En banque', pWins: '{p} GAGNE !', pDraw: 'Égalité !',
+    rematch: 'REVANCHE', player: 'J{n}', pTotal: 'Total', pRoundOver: 'Fin de manche',
+  },
+  pt: {
+    challenges: 'DESAFIOS', party: 'FESTA 👥', daily: 'Diárias', stages: 'Fases', claim: 'Pegar', claimed: 'Feito',
+    allDaily: 'Complete as três: baú de +{n} ouro', newDay: 'Novas tarefas em {h} h', taskDone: 'Tarefa concluída!',
+    d_bank: 'Guarde {n} de ouro numa rodada', d_close: 'Faça {n} Por um triz', d_hold: 'Segure {n} s numa rodada', d_x10: 'Chegue a x10 {n} vezes',
+    d_dolphin: 'Pegue {n} presentes de golfinho', d_rare: 'Pegue {n} peixes raros', d_pearl: 'Pegue {n} pérolas', d_frenzy: 'Ative {n} frenesis',
+    d_win: 'Guarde {n} rodadas', d_dodge: 'Escape de {n} ataques de tubarão', d_total: 'Guarde {n} de ouro no total', d_party: 'Jogue {n} partida em festa',
+    d_stage: 'Ganhe estrelas em {n} fases',
+    lv4name: 'Naufrágio', lv4desc: 'A tinta do polvo esconde as sombras. Ouça o coração!',
+    lv5name: 'Gelo ártico', lv5desc: 'Orcas assustam mas são amigas: deixam os peixes em frenesi.',
+    lv6name: 'O abismo', lv6desc: 'Escuridão total. Afaste o dedo da luz do peixe-pescador!',
+    lv7name: 'Tempestade', lv7desc: 'As sombras só aparecem nos relâmpagos. O teste final!',
+    orca: 'Orca', frenzy: 'FRENESI! x2', orcaPass: 'Orca! Os peixes piraram!', pearlGot: 'Pérola! +{n}',
+    inkWarn: 'Nuvem de tinta!', anglerWarn: 'Peixe-pescador chegando, desvie da luz!', anglerHit: 'Nhac! Peixe-pescador -{n}',
+    touchAgain: 'TOQUE DE NOVO!', dodged: 'Escapou! {n}', streak: '🔥 Sequência {n} · +{p}%', newStars: '+{n} de ouro por novas estrelas!',
+    stageLocked: 'Ganhe uma estrela na fase anterior',
+    how5: 'Deslize sobre as pérolas; o frenesi dourado paga em dobro! Coração disparado = tubarão.',
+    c_blind: 'Água cega', c_blind_d: 'As sombras são invisíveis. Coração disparado = tubarão!',
+    c_sharkstorm: 'Tempestade de tubarões', c_sharkstorm_d: 'Toda sombra é tubarão. Ouro em dobro!',
+    c_iron: 'Dedo de ferro', c_iron_d: 'Tire no ataque e toque de novo rápido: o ouro fica com você!',
+    c_jellyfield: 'Campo de águas-vivas', c_jellyfield_d: 'Águas-vivas por toda parte. Mexa-se. Ouro x1,5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Tudo muito rápido, pouco tempo de reação.',
+    c_fakeout: 'Pegadinha', c_fakeout_d: 'A maioria das sombras é falsa. Sem pânico!',
+    c_powergrid: 'Rede elétrica', c_powergrid_d: 'Enguias passam toda hora. Saia da linha!',
+    c_goldrush: 'Corrida do ouro', c_goldrush_d: 'Chuva de peixes raros e pérolas!',
+    c_inkbomb: 'Bomba de tinta', c_inkbomb_d: 'O polvo não para de soltar tinta.',
+    c_orcaparade: 'Desfile de orcas', c_orcaparade_d: 'Orcas trazem frenesi. Reconheça o tubarão!',
+    c_lightsout: 'Apagão', c_lightsout_d: 'Peixes-pescadores por toda parte, sombras quase invisíveis.',
+    c_eyestorm: 'Olho da tempestade', c_eyestorm_d: 'A tempestade mais rápida. Ouro x1,5.',
+    partyTitle: 'Modo festa', partyDesc: 'Um celular, 2–4 jogadores. Cada um segura o dedo na sua área. O tubarão ataca o mais ganancioso: tire a tempo! O último a tirar ganha +25%. Vence quem tiver mais ouro no fim.',
+    players: 'Jogadores', rounds: 'Rodadas', world: 'Mundo', start: 'COMEÇAR', pReady: 'Toque e segure aqui', pWaiting: 'Esperando todos',
+    pGo: 'JÁ!', pRound: 'Rodada {n}/{m}', pLast: 'O último! +25%', pBitten: 'NHAC!', pBanked: 'Guardado', pWins: '{p} VENCEU!', pDraw: 'Empate!',
+    rematch: 'REVANCHE', player: 'J{n}', pTotal: 'Total', pRoundOver: 'Fim da rodada',
+  },
+  ru: {
+    challenges: 'ИСПЫТАНИЯ', party: 'ВЕЧЕРИНКА 👥', daily: 'Задания', stages: 'Этапы', claim: 'Забрать', claimed: 'Готово',
+    allDaily: 'Выполни все три: сундук +{n} золота', newDay: 'Новые задания через {h} ч', taskDone: 'Задание выполнено!',
+    d_bank: 'Положи в банк {n} за раунд', d_close: 'Сделай {n} раз «На волоске»', d_hold: 'Держи {n} с за раунд', d_x10: 'Дойди до x10 {n} раз',
+    d_dolphin: 'Собери {n} подарков дельфина', d_rare: 'Поймай {n} редких рыб', d_pearl: 'Собери {n} жемчужин', d_frenzy: 'Вызови {n} кормовых безумий',
+    d_win: 'Сохрани {n} раундов', d_dodge: 'Увернись от {n} атак акулы', d_total: 'Положи в банк всего {n}', d_party: 'Сыграй {n} матч вечеринки',
+    d_stage: 'Получи звёзды в {n} этапах',
+    lv4name: 'Затонувший корабль', lv4desc: 'Чернила осьминога скрывают тени. Слушай сердце!',
+    lv5name: 'Арктический лёд', lv5desc: 'Косатки страшные, но друзья: они вызывают безумие рыб.',
+    lv6name: 'Бездна', lv6desc: 'Кромешная тьма. Держи палец подальше от огонька удильщика!',
+    lv7name: 'Шторм', lv7desc: 'Тени видны только во вспышках молний. Последнее испытание!',
+    orca: 'Косатка', frenzy: 'КОРМОВОЕ БЕЗУМИЕ! x2', orcaPass: 'Косатка! Рыбы в восторге!', pearlGot: 'Жемчуг! +{n}',
+    inkWarn: 'Облако чернил!', anglerWarn: 'Удильщик рядом, уходи от огонька!', anglerHit: 'Ам! Удильщик -{n}',
+    touchAgain: 'КОСНИСЬ СНОВА!', dodged: 'Увернулся! {n}', streak: '🔥 Серия {n} · +{p}%', newStars: '+{n} золота за новые звёзды!',
+    stageLocked: 'Получи звезду в предыдущем этапе',
+    how5: 'Веди палец к жемчужинам, золотое безумие даёт вдвое больше! Частое сердце = акула.',
+    c_blind: 'Слепая вода', c_blind_d: 'Тени невидимы. Частое сердце = акула!',
+    c_sharkstorm: 'Акулий шторм', c_sharkstorm_d: 'Каждая тень — акула. Золото x2!',
+    c_iron: 'Железный палец', c_iron_d: 'Убери палец при атаке и быстро коснись снова: золото останется!',
+    c_jellyfield: 'Поле медуз', c_jellyfield_d: 'Медузы повсюду. Двигайся. Золото x1,5.',
+    c_turbo: 'Турбо', c_turbo_d: 'Всё очень быстро, мало времени на реакцию.',
+    c_fakeout: 'Обманки', c_fakeout_d: 'Почти все тени ложные. Без паники!',
+    c_powergrid: 'Электросеть', c_powergrid_d: 'Угри проплывают постоянно. Уходи с линии!',
+    c_goldrush: 'Золотая лихорадка', c_goldrush_d: 'Дождь из редких рыб и жемчуга!',
+    c_inkbomb: 'Чернильная бомба', c_inkbomb_d: 'Осьминог без конца пускает чернила.',
+    c_orcaparade: 'Парад косаток', c_orcaparade_d: 'Косатки приносят безумие. Отличи акулу!',
+    c_lightsout: 'Свет погас', c_lightsout_d: 'Удильщики повсюду, тени едва видны.',
+    c_eyestorm: 'Глаз бури', c_eyestorm_d: 'Самый быстрый шторм. Золото x1,5.',
+    partyTitle: 'Вечеринка', partyDesc: 'Один телефон, 2–4 игрока. Каждый держит палец в своей зоне. Акула нападает на самого жадного: убери палец вовремя! Последний получает +25%. Больше всего золота после всех раундов — победа.',
+    players: 'Игроки', rounds: 'Раунды', world: 'Мир', start: 'СТАРТ', pReady: 'Прижми и держи здесь', pWaiting: 'Ждём всех',
+    pGo: 'ВПЕРЁД!', pRound: 'Раунд {n}/{m}', pLast: 'Последний! +25%', pBitten: 'ЩЁЛК!', pBanked: 'В банке', pWins: '{p} ПОБЕДИЛ!', pDraw: 'Ничья!',
+    rematch: 'РЕВАНШ', player: 'И{n}', pTotal: 'Итого', pRoundOver: 'Раунд окончен',
+  },
+  it: {
+    challenges: 'SFIDE', party: 'PARTY 👥', daily: 'Giornaliere', stages: 'Livelli sfida', claim: 'Riscuoti', claimed: 'Fatto',
+    allDaily: 'Completale tutte e tre: forziere da +{n} oro', newDay: 'Nuove missioni tra {h} h', taskDone: 'Missione completata!',
+    d_bank: 'Metti in banca {n} oro in un turno', d_close: 'Fai {n} Per un pelo', d_hold: 'Tieni {n} s in un turno', d_x10: 'Arriva a x10 {n} volte',
+    d_dolphin: 'Raccogli {n} regali del delfino', d_rare: 'Cattura {n} pesci rari', d_pearl: 'Prendi {n} perle', d_frenzy: 'Scatena {n} frenesie',
+    d_win: 'Metti in banca {n} turni', d_dodge: 'Sfuggi a {n} attacchi di squalo', d_total: 'Metti in banca {n} oro in totale', d_party: 'Gioca {n} partita party',
+    d_stage: 'Ottieni stelle in {n} sfide',
+    lv4name: 'Relitto', lv4desc: "L'inchiostro del polpo nasconde le ombre. Ascolta il cuore!",
+    lv5name: 'Ghiaccio artico', lv5desc: 'Le orche fanno paura ma sono amiche: scatenano la frenesia.',
+    lv6name: "L'abisso", lv6desc: 'Buio totale. Tieni il dito lontano dalla luce della rana pescatrice!',
+    lv7name: 'Tempesta', lv7desc: 'Le ombre si vedono solo coi lampi. La prova finale!',
+    orca: 'Orca', frenzy: 'FRENESIA! x2', orcaPass: 'Orca! I pesci impazziscono!', pearlGot: 'Perla! +{n}',
+    inkWarn: "Nuvola d'inchiostro!", anglerWarn: 'Rana pescatrice in arrivo, evita la luce!', anglerHit: 'Gnam! Rana pescatrice -{n}',
+    touchAgain: 'TOCCA DI NUOVO!', dodged: 'Schivato! {n}', streak: '🔥 Serie {n} · +{p}%', newStars: '+{n} oro per le nuove stelle!',
+    stageLocked: 'Ottieni una stella nella sfida precedente',
+    how5: 'Scivola sulle perle, la frenesia dorata paga doppio! Cuore a mille = squalo.',
+    c_blind: 'Acqua cieca', c_blind_d: 'Le ombre sono invisibili. Cuore a mille = squalo!',
+    c_sharkstorm: 'Tempesta di squali', c_sharkstorm_d: 'Ogni ombra è uno squalo. Oro doppio!',
+    c_iron: 'Dito di ferro', c_iron_d: "Alza all'attacco e ritocca subito: l'oro resta tuo!",
+    c_jellyfield: 'Campo di meduse', c_jellyfield_d: 'Meduse ovunque. Muoviti. Oro x1,5.',
+    c_turbo: 'Turbo', c_turbo_d: 'Tutto velocissimo, poco tempo per reagire.',
+    c_fakeout: 'Inganno', c_fakeout_d: 'Quasi tutte le ombre sono finte. Niente panico!',
+    c_powergrid: 'Rete elettrica', c_powergrid_d: 'Le anguille passano di continuo. Esci dalla linea!',
+    c_goldrush: 'Corsa all’oro', c_goldrush_d: 'Pioggia di pesci rari e perle!',
+    c_inkbomb: "Bomba d'inchiostro", c_inkbomb_d: 'Il polpo non smette di spruzzare inchiostro.',
+    c_orcaparade: 'Parata di orche', c_orcaparade_d: 'Le orche portano frenesia. Riconosci lo squalo!',
+    c_lightsout: 'Luci spente', c_lightsout_d: 'Rane pescatrici ovunque, ombre appena visibili.',
+    c_eyestorm: 'Occhio del ciclone', c_eyestorm_d: 'La tempesta più veloce. Oro x1,5.',
+    partyTitle: 'Modalità party', partyDesc: "Un telefono, 2–4 giocatori. Ognuno tiene un dito nella sua zona. Lo squalo punta il più avido: alza in tempo! L'ultimo ad alzare prende +25%. Vince chi ha più oro alla fine.",
+    players: 'Giocatori', rounds: 'Turni', world: 'Mondo', start: 'VIA', pReady: 'Premi e tieni qui', pWaiting: 'Si aspettano tutti',
+    pGo: 'VIA!', pRound: 'Turno {n}/{m}', pLast: "L'ultimo! +25%", pBitten: 'GNAM!', pBanked: 'In banca', pWins: 'VINCE {p}!', pDraw: 'Pareggio!',
+    rematch: 'RIVINCITA', player: 'G{n}', pTotal: 'Totale', pRoundOver: 'Turno finito',
+  },
+};
+for (const l in STR_MORE) Object.assign(STR[l], STR_MORE[l]);
+
+/* ============================================================
  * Procedural audio (Web Audio API) - no sound files needed.
  * Every sound is synthesized: underwater ambience, "blup", nibble
  * crunches, deep hum, heartbeat, accelerating drums, the SNAP.
@@ -724,6 +1089,27 @@ const Sfx = (() => {
     shock() { tone(70, 0.5, { type: 'sawtooth', vol: 0.3, lp: 1600 }); for (let i = 0; i < 12; i++) noise(0.03, { filter: 'highpass', freq: 5000, vol: 0.2, delay: i * 0.035 }); },
     whoosh(vol = 0.2) { noise(0.5, { filter: 'bandpass', freq: 300, to: 1400, q: 0.8, vol }); },
     click() { tone(880, 0.05, { vol: 0.08, type: 'triangle' }); },
+    /** Feeding frenzy: rising sparkly arpeggio over a bubbly swell. */
+    frenzy() {
+      noise(0.7, { filter: 'bandpass', freq: 500, to: 2600, q: 0.9, vol: 0.16 });
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.22, { vol: 0.09, type: 'triangle', delay: i * 0.055 }));
+      for (let i = 0; i < 6; i++) bubble(rand(0.4, 0.9));
+    },
+    pearl() { [1568, 2093, 2637].forEach((f, i) => tone(f, 0.35, { vol: 0.08, type: 'sine', delay: i * 0.07 })); tone(3136, 0.5, { vol: 0.04, delay: 0.2 }); },
+    /** Distant thunder: crack + long low rumble. */
+    thunder() {
+      noise(0.12, { filter: 'highpass', freq: 2500, vol: 0.25 });
+      noise(2.2, { filter: 'lowpass', freq: 380, to: 60, vol: 0.5, delay: 0.05, rate: 0.6 });
+      tone(48, 1.6, { to: 30, vol: 0.3, lp: 160, delay: 0.08 });
+    },
+    ink() { noise(0.45, { filter: 'lowpass', freq: 600, to: 120, vol: 0.3 }); tone(140, 0.3, { to: 60, vol: 0.2, lp: 400 }); },
+    /** Orca call: long gliding whistle. */
+    orca() { tone(900, 0.9, { to: 1500, vol: 0.06, slide: 0.5, attack: 0.1 }); tone(1500, 0.6, { to: 700, vol: 0.05, delay: 0.55, attack: 0.08 }); },
+    anglerSnap() { noise(0.06, { filter: 'highpass', freq: 2000, vol: 0.4 }); tone(150, 0.2, { to: 50, vol: 0.4, lp: 600 }); },
+    go() { tone(659, 0.12, { vol: 0.14, type: 'square', lp: 2500 }); tone(988, 0.3, { vol: 0.14, type: 'square', lp: 2500, delay: 0.1 }); },
+    tick() { tone(1200, 0.04, { vol: 0.07, type: 'triangle' }); },
+    fanfare() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.28, { vol: 0.11, type: 'triangle', delay: i * 0.11 })); },
+    star(i = 0) { tone(880 * Math.pow(1.26, i), 0.3, { vol: 0.12, type: 'triangle' }); tone(1760 * Math.pow(1.26, i), 0.2, { vol: 0.05, delay: 0.05 }); },
   };
 })();
 
@@ -773,7 +1159,91 @@ const LEVELS = [
     shadowAlpha: 0.4, jelly: false, eel: true, eelGap: [5, 9], fakes: true, night: false,
     fish: ['neonfish', 'tetra', 'neonfish', 'guppy'], rare: 'gold',
   },
+  {
+    // sunken ship: octopus ink clouds hide the shadows, jellies drift through the hull
+    id: 'wreck', unlockNeed: 450,
+    pal: { top: '#2fa7a0', mid: '#13697a', bot: '#082f45', fog: 'rgba(150,220,200,', sand: ['#b8a37a', '#96825c', '#cdbb92'], glow: '#bfffe8' },
+    tempo: 1.2, attackWindow: 0.9,
+    shadowGap: [2.8, 5.0], firstShadow: 2.6,
+    weights: { ray: 28, dolphin: 24, shark: 48 }, sharkRamp: 6.5,
+    shadowAlpha: 0.36, jelly: true, jellyGap: [6, 10], eel: false, fakes: false, night: false,
+    ink: true, inkGap: [6, 11],
+    fish: ['sergeant', 'tang', 'sergeant', 'chromis'], rare: 'angel',
+  },
+  {
+    // arctic ice: orcas look terrifying but are friends - they scare fish into a frenzy
+    id: 'arctic', unlockNeed: 550,
+    pal: { top: '#9fe6ff', mid: '#3aa6d6', bot: '#0d4a7a', fog: 'rgba(220,245,255,', sand: ['#c9dde8', '#9fb8c8', '#eef6fb'], glow: '#ffffff' },
+    tempo: 1.25, attackWindow: 0.85,
+    shadowGap: [2.6, 4.8], firstShadow: 2.4,
+    weights: { ray: 16, dolphin: 14, orca: 26, shark: 44 }, sharkRamp: 7,
+    shadowAlpha: 0.36, jelly: false, eel: false, fakes: false, night: false,
+    fish: ['icefish', 'capelin', 'icefish', 'capelin'], rare: 'gold',
+  },
+  {
+    // the abyss: pitch black, anglerfish lures creep towards your finger
+    id: 'abyss', unlockNeed: 650,
+    pal: { top: '#123049', mid: '#071a2c', bot: '#01060f', fog: 'rgba(90,140,200,', sand: ['#2e3440', '#20252f', '#3c4352'], glow: '#7fd0ff' },
+    tempo: 1.3, attackWindow: 0.85,
+    shadowGap: [2.6, 4.6], firstShadow: 2.4,
+    weights: { ray: 26, dolphin: 20, shark: 54 }, sharkRamp: 7,
+    shadowAlpha: 0.22, jelly: false, eel: false, fakes: false, night: true,
+    angler: true, anglerGap: [4.5, 8],
+    fish: ['lantern', 'dragonet', 'hatchet', 'lantern'], rare: 'gold',
+  },
+  {
+    // storm: rain on the surface, shadows only readable in lightning flashes - the final test
+    id: 'storm', unlockNeed: 800,
+    pal: { top: '#4f7f8f', mid: '#24485a', bot: '#0b1d2a', fog: 'rgba(170,200,210,', sand: ['#8a8f8c', '#6c726f', '#a3a8a4'], glow: '#e8f6ff' },
+    tempo: 1.45, attackWindow: 0.8,
+    shadowGap: [2.0, 3.8], firstShadow: 2.0,
+    weights: { ray: 24, dolphin: 18, orca: 10, shark: 48 }, sharkRamp: 8,
+    shadowAlpha: 0.13, jelly: true, jellyGap: [7, 11], eel: true, eelGap: [8, 12], fakes: true, night: false,
+    storm: true,
+    fish: ['sardine', 'sardine', 'capelin', 'sardine'], rare: 'gold',
+  },
 ];
+
+/* ============================================================
+ * Challenge stages: one round with special rules on top of a world.
+ * score = banked gold; stars at the three thresholds.
+ * ============================================================ */
+const STAGES = [
+  { id: 'blind', base: 2, mods: { shadowAlpha: 0.0 }, stars: [120, 300, 600] },
+  { id: 'sharkstorm', base: 0, mods: { weights: { ray: 0, dolphin: 0, shark: 100 }, shadowGap: [1.4, 2.6] }, gold: 2, stars: [150, 400, 800] },
+  { id: 'iron', base: 1, mods: { dodge: true, jelly: false }, stars: [300, 800, 1600] },
+  { id: 'jellyfield', base: 1, mods: { jellyGap: [1.1, 2.2] }, gold: 1.5, stars: [150, 400, 800] },
+  { id: 'turbo', base: 0, mods: { tempo: 1.9, attackWindow: 0.72 }, stars: [200, 500, 1000] },
+  { id: 'fakeout', base: 3, mods: { fakeRate: 0.6, eel: false }, stars: [200, 500, 1000] },
+  { id: 'powergrid', base: 3, mods: { eelGap: [2.2, 3.6], fakes: false }, stars: [200, 500, 1000] },
+  { id: 'goldrush', base: 0, mods: { rich: true }, stars: [300, 800, 1600] },
+  { id: 'inkbomb', base: 4, mods: { inkGap: [2.4, 4.2] }, stars: [200, 500, 1000] },
+  { id: 'orcaparade', base: 5, mods: { weights: { ray: 4, dolphin: 4, orca: 58, shark: 34 } }, stars: [250, 600, 1200] },
+  { id: 'lightsout', base: 6, mods: { anglerGap: [2.4, 4.2], shadowAlpha: 0.12 }, stars: [200, 500, 1000] },
+  { id: 'eyestorm', base: 7, mods: { tempo: 1.7, attackWindow: 0.72 }, gold: 1.5, stars: [300, 800, 1600] },
+];
+const STAR_REWARD = 50;
+
+/* ============================================================
+ * Daily tasks: 3 a day, picked from the pool with the date as seed.
+ * ============================================================ */
+const DAILY_POOL = [
+  { id: 'bank', goals: [200, 400, 700], max: true },
+  { id: 'close', goals: [1, 2, 3] },
+  { id: 'hold', goals: [10, 14, 18], max: true },
+  { id: 'x10', goals: [1, 2] },
+  { id: 'dolphin', goals: [2, 4] },
+  { id: 'rare', goals: [2, 4] },
+  { id: 'pearl', goals: [3, 6] },
+  { id: 'frenzy', goals: [1, 2] },
+  { id: 'win', goals: [4, 7, 10] },
+  { id: 'dodge', goals: [3, 5] },
+  { id: 'total', goals: [800, 1500, 3000] },
+  { id: 'party', goals: [1] },
+  { id: 'stage', goals: [1, 2] },
+];
+const DAILY_REWARD = [60, 110, 160];
+const DAILY_BONUS = 200;
 
 /* Fish species palettes: body top, belly, fin, accent; size; value per nibble */
 const SPECIES = {
@@ -788,6 +1258,11 @@ const SPECIES = {
   neonfish: { c: ['#ff3dd4', '#ffd0f5', '#3dfcff', '#ffffff'], len: 28, val: 1, stripe: 1 },
   angel:    { c: ['#ffd23a', '#fff6c4', '#1f5dff', '#1b1b1b'], len: 40, val: 6, stripe: 4, tall: true },
   gold:     { c: ['#ffcc33', '#fff2b0', '#ff9a1a', '#ffffff'], len: 42, val: 18, stripe: 0, shiny: true },
+  sergeant: { c: ['#e6d64a', '#fffbd0', '#9a9a5a', '#222'], len: 32, val: 1, stripe: 4 },
+  icefish:  { c: ['#cfe8f5', '#ffffff', '#9fd0e8', '#5fb0d8'], len: 30, val: 1, stripe: 0 },
+  capelin:  { c: ['#6f8fa8', '#e8f2fa', '#4f6f88', '#ffffff'], len: 26, val: 1, stripe: 1 },
+  sardine:  { c: ['#5a7f9a', '#e8f0f5', '#3f5f78', '#bfe0ff'], len: 26, val: 1, stripe: 1 },
+  dragonet: { c: ['#3a2460', '#7a5aa8', '#4a2a78', '#ff5af0'], len: 30, val: 1, stripe: 3 },
 };
 
 /* Cosmetics: look only. */
@@ -821,6 +1296,73 @@ const COSMETICS = {
 const cosmetic = (cat, id) => COSMETICS[cat].find(c => c.id === id) || COSMETICS[cat][0];
 
 /* ============================================================
+ * Daily tasks - 3 new goals every day, chosen with the date as seed.
+ * Progress events come from the game (Daily.ev). Rewards are claimed
+ * on the Challenges screen; finishing all three opens a bonus chest.
+ * ============================================================ */
+const Daily = {
+  today() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); },
+
+  ensure() {
+    const day = this.today(), sd = Save.d;
+    if (sd.daily && sd.daily.day === day) return sd.daily;
+    let seed = day * 2654435761 % 2147483647 || 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const pool = DAILY_POOL.slice(), tasks = [];
+    while (tasks.length < 3 && pool.length) {
+      const def = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+      const gi = Math.floor(rnd() * def.goals.length);
+      tasks.push({ id: def.id, goal: def.goals[gi], tier: gi, prog: 0, claimed: false });
+    }
+    sd.daily = { day, tasks, bonus: false };
+    Save.save();
+    return sd.daily;
+  },
+
+  /** Progress event: count types add up, "max" types keep the best single value. */
+  ev(id, val = 1) {
+    const d = this.ensure();
+    let changed = false;
+    for (const t of d.tasks) {
+      if (t.id !== id || t.prog >= t.goal) continue;
+      const def = DAILY_POOL.find(p => p.id === id);
+      const before = t.prog;
+      t.prog = def.max ? Math.max(t.prog, val) : t.prog + val;
+      t.prog = Math.min(t.prog, t.goal);
+      if (t.prog !== before) changed = true;
+      if (before < t.goal && t.prog >= t.goal) {
+        UI.toast('✅ ' + T('taskDone'));
+        Sfx.star(2);
+      }
+    }
+    if (changed) { Save.save(); UI.updateBadge && UI.updateBadge(); }
+  },
+
+  reward(t) { return DAILY_REWARD[Math.min(t.tier, DAILY_REWARD.length - 1)]; },
+  claimable() { const d = this.ensure(); return d.tasks.some(t => t.prog >= t.goal && !t.claimed) || (this.allDone() && !d.bonus); },
+  allDone() { return this.ensure().tasks.every(t => t.claimed); },
+
+  claim(i) {
+    const d = this.ensure(), t = d.tasks[i];
+    if (!t || t.claimed || t.prog < t.goal) return 0;
+    t.claimed = true;
+    const n = this.reward(t);
+    Save.d.coins += n; Save.save();
+    return n;
+  },
+  claimBonus() {
+    const d = this.ensure();
+    if (d.bonus || !this.allDone()) return 0;
+    d.bonus = true; Save.d.coins += DAILY_BONUS; Save.save();
+    return DAILY_BONUS;
+  },
+
+  /** Hours until the tasks refresh. */
+  hoursLeft() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return Math.max(1, Math.ceil((m - n) / 3600000)); },
+  text(t) { return T('d_' + t.id, { n: t.goal }); },
+};
+
+/* ============================================================
  * Scene: top-down view through the water surface onto the floor.
  * Floor is pre-rendered per level; caustics, plants, motes and the
  * surface glints are animated every frame.
@@ -829,7 +1371,7 @@ const Scene = (() => {
   let lv = LEVELS[0], lvIndex = 0;
   let floor = null;               // pre-rendered floor canvas (device px)
   let caus = [];                  // caustic patterns
-  let plants = [], anemones = [], neonRings = [], motes = [], rocks = [];
+  let plants = [], anemones = [], neonRings = [], motes = [], rocks = [], vents = [];
   let seed = 1;
   const srand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const sr = (a, b) => a + srand() * (b - a);
@@ -988,7 +1530,7 @@ const Scene = (() => {
     const base = g.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.max(W, H) * .8);
     base.addColorStop(0, shade(p.sand[2], 0.05)); base.addColorStop(0.6, p.sand[0]); base.addColorStop(1, shade(p.sand[1], -0.3));
     g.fillStyle = base; g.fillRect(0, 0, W, H);
-    rocks = []; plants = []; anemones = []; neonRings = [];
+    rocks = []; plants = []; anemones = []; neonRings = []; vents = [];
 
     if (lv.id === 'tank') {
       // colourful aquarium gravel
@@ -1022,6 +1564,32 @@ const Scene = (() => {
       for (let i = 0; i < 7; i++) rock(g, sr(0, W), sr(0, H), sr(24, 60), '#3a4560');
       for (let i = 0; i < 3; i++) seaStar(g, sr(0, W), sr(0, H), sr(10, 16), '#8a5a7a');
       for (let i = 0; i < 5; i++) plantCluster(sr(0, W), sr(0, H), 8, ['#1f4a4a', '#2a5f55', '#174040']);
+    } else if (lv.id === 'wreck') {
+      speckle(g, W * H / 45, p.sand, .6, 1.6, .8);
+      sandRipples(g, 'rgba(60,50,30,.14)', 'rgba(255,255,255,.12)');
+      shipHull(g, W * .56, H * .5, Math.min(W, H) * .9);
+      anchor(g, W * .2, H * .78, 46);
+      chest(g, W * .78, H * .2, 54);
+      for (let i = 0; i < 4; i++) rock(g, sr(0, W), sr(0, H), sr(18, 34), '#6a7068');
+      for (let i = 0; i < 4; i++) shell(g, sr(0, W), sr(0, H), sr(6, 9));
+      for (let i = 0; i < 5; i++) plantCluster(sr(0, W), sr(0, H), 8, ['#2f7a4f', '#4f9a5a', '#1f5a3a']);
+    } else if (lv.id === 'arctic') {
+      speckle(g, W * H / 50, p.sand, .6, 1.6, .6);
+      for (let i = 0; i < 7; i++) iceSlab(g, sr(0, W), sr(0, H), sr(40, 90));
+      for (let i = 0; i < 6; i++) rock(g, sr(0, W), sr(0, H), sr(16, 30), '#8a9aa6');
+      for (let i = 0; i < 3; i++) seaStar(g, sr(0, W), sr(0, H), sr(10, 15), '#ff7a4a');
+      for (let i = 0; i < 3; i++) plantCluster(sr(0, W), sr(0, H), 6, ['#6a8a5a', '#8aa86a', '#4a6a40']);
+    } else if (lv.id === 'abyss') {
+      speckle(g, W * H / 40, p.sand, .6, 2, .9);
+      for (let i = 0; i < 9; i++) rock(g, sr(0, W), sr(0, H), sr(24, 66), '#262b36');
+      for (let i = 0; i < 3; i++) vents.push({ x: sr(W * .1, W * .9), y: sr(H * .15, H * .9), ph: sr(0, 7) });
+      for (const v of vents) { g.fillStyle = '#14161c'; g.beginPath(); g.arc(v.x, v.y, 16, 0, 7); g.fill(); g.fillStyle = '#ff6a2a'; g.beginPath(); g.arc(v.x, v.y, 5, 0, 7); g.fill(); }
+      for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(240,240,230,.5)'; g.beginPath(); g.ellipse(sr(0, W), sr(0, H), sr(3, 8), sr(1.5, 3), sr(0, 3), 0, 7); g.fill(); }  // bone-white tube worms
+    } else if (lv.id === 'storm') {
+      speckle(g, W * H / 45, p.sand, .6, 1.8, .8);
+      sandRipples(g, 'rgba(0,0,0,.16)', 'rgba(255,255,255,.1)');
+      for (let i = 0; i < 6; i++) rock(g, sr(0, W), sr(0, H), sr(22, 50), '#5a605c');
+      for (let i = 0; i < 6; i++) plantCluster(sr(0, W), sr(0, H), 9, ['#3a5a40', '#4a6a48', '#2a4a30']);
     } else {
       // neon: dark gravel with glowing stones
       speckle(g, W * H / 50, p.sand, .6, 1.6, .8);
@@ -1042,6 +1610,60 @@ const Scene = (() => {
     motes = [];
     const nm = lv.night ? 90 : 60;
     for (let i = 0; i < nm; i++) motes.push({ x: rand(0, W), y: rand(0, H), z: rand(0.2, 1), ph: rand(0, 7), glow: lv.night && Math.random() < 0.55 });
+  }
+
+  function shipHull(g, x, y, L) {
+    // the broken deck of a sunken sailing ship, seen from above, lying diagonally
+    g.save(); g.translate(x, y); g.rotate(-.55);
+    const w = L * .26;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(14, 18, L * .5, w, 0, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.ellipse(0, 0, L * .5, w, 0, 0, 7); g.clip();
+    for (let i = -8; i <= 8; i++) {                  // deck planks
+      const yy = i * w / 8;
+      g.fillStyle = shade(i % 2 ? '#6b4a2e' : '#7a5636', sr(-.15, .1)); g.fillRect(-L * .5, yy, L, w / 8 - 1.5);
+    }
+    g.strokeStyle = 'rgba(30,18,8,.5)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 26; i++) { const px = sr(-L * .5, L * .5), py = sr(-w, w); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py + w / 8 - 2); g.stroke(); }
+    g.fillStyle = 'rgba(10,20,20,.85)'; g.beginPath(); g.ellipse(L * .18, w * .1, L * .09, w * .35, .3, 0, 7); g.fill();   // hole in the deck
+    g.fillStyle = 'rgba(40,90,60,.35)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(sr(-L * .5, L * .5), sr(-w, w), sr(2, 8), 0, 7); g.fill(); }  // algae
+    g.restore();
+    g.strokeStyle = '#3f2a18'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, L * .5, w, 0, 0, 7); g.stroke();
+    g.fillStyle = '#4a3420'; g.beginPath(); g.arc(-L * .12, 0, 9, 0, 7); g.fill();                // mast stump
+    g.strokeStyle = '#5a4028'; g.lineWidth = 7; g.beginPath(); g.moveTo(-L * .12, 0); g.lineTo(-L * .62, w * 1.4); g.stroke();  // fallen mast
+    g.restore();
+  }
+  function anchor(g, x, y, r) {
+    g.save(); g.translate(x, y); g.rotate(.7); g.lineCap = 'round';
+    for (const pass of [0, 1]) {
+      g.strokeStyle = pass ? '#5a5a58' : 'rgba(0,0,0,.35)'; g.lineWidth = 7;
+      const o = pass ? 0 : 5;
+      g.beginPath(); g.moveTo(o, -r + o); g.lineTo(o, r * .7 + o); g.stroke();
+      g.beginPath(); g.arc(o, r * .1 + o, r * .65, .35, Math.PI - .35); g.stroke();
+      g.beginPath(); g.moveTo(-r * .35 + o, -r * .55 + o); g.lineTo(r * .35 + o, -r * .55 + o); g.stroke();
+      g.beginPath(); g.arc(o, -r - 6 + o, 7, 0, 7); g.stroke();
+    }
+    g.fillStyle = 'rgba(160,80,40,.45)'; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(sr(-6, 6), sr(-r, r), sr(2, 4), 0, 7); g.fill(); }
+    g.restore();
+  }
+  function chest(g, x, y, s) {
+    g.save(); g.translate(x, y); g.rotate(.25);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-s / 2 + 7, -s * .35 + 9, s, s * .7);
+    const gr = g.createLinearGradient(0, -s * .35, 0, s * .35); gr.addColorStop(0, '#9a6a3a'); gr.addColorStop(1, '#5a3a1e');
+    g.fillStyle = gr; g.fillRect(-s / 2, -s * .35, s, s * .7);
+    g.fillStyle = '#d9a83a'; g.fillRect(-s / 2, -s * .05, s, 6); g.fillRect(-s * .3, -s * .35, 5, s * .7); g.fillRect(s * .25, -s * .35, 5, s * .7);
+    for (let i = 0; i < 9; i++) { g.fillStyle = srand() < .5 ? '#ffd34d' : '#fff1a0'; g.beginPath(); g.arc(sr(-s * .6, s * .6), sr(s * .38, s * .6), sr(3, 5), 0, 7); g.fill(); }   // spilled coins
+    g.restore();
+  }
+  function iceSlab(g, x, y, r) {
+    const n = 7, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + sr(-.2, .2); pts.push([Math.cos(a) * r * sr(.7, 1.1), Math.sin(a) * r * sr(.7, 1.1)]); }
+    g.save(); g.translate(x, y);
+    g.fillStyle = 'rgba(40,90,130,.25)'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] + 8, p[1] + 10) : g.moveTo(p[0] + 8, p[1] + 10)); g.fill();
+    const gr = g.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(170,220,245,.85)');
+    g.fillStyle = gr; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(120,190,230,.7)'; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.moveTo(pts[0][0] * .5, pts[0][1] * .5); g.lineTo(pts[3][0] * .4, pts[3][1] * .4); g.lineTo(pts[5][0] * .6, pts[5][1] * .6); g.stroke();
+    g.restore();
   }
 
   function pick2(a) { return a[Math.floor(srand() * a.length)]; }
@@ -1065,7 +1687,7 @@ const Scene = (() => {
   function drawFloor(t) {
     ctx.drawImage(floor, 0, 0, W, H);
     // animated caustics on the floor: two layers moving in different directions
-    const k = lv.night ? 0.06 : lv.id === 'neon' ? 0.08 : 0.15;
+    const k = lv.id === 'abyss' ? 0.03 : lv.night ? 0.06 : lv.id === 'neon' ? 0.08 : lv.id === 'storm' ? 0.06 : lv.id === 'arctic' ? 0.18 : 0.15;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 2; i++) {
@@ -1106,6 +1728,13 @@ const Scene = (() => {
       }
       ctx.globalAlpha = 1; ctx.fillStyle = shade(a.col, -.3); ctx.beginPath(); ctx.arc(a.x, a.y, a.r * .28, 0, 7); ctx.fill();
     }
+    for (const v of vents) {                         // hydrothermal vents: shimmering warm bubbles
+      const pulse = .6 + .4 * Math.sin(t * 3 + v.ph);
+      const gr = ctx.createRadialGradient(v.x, v.y, 2, v.x, v.y, 40);
+      gr.addColorStop(0, `rgba(255,140,60,${.5 * pulse})`); gr.addColorStop(1, 'rgba(255,90,30,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(v.x, v.y, 40, 0, 7); ctx.fill();
+      for (let i = 0; i < 4; i++) { const k = (t * .6 + i / 4 + v.ph) % 1; ctx.fillStyle = `rgba(255,220,180,${.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(v.x + Math.sin(t * 2 + i) * 8 * k, v.y - k * 30, 2 + k * 3, 0, 7); ctx.fill(); }
+    }
     for (const r of neonRings) {
       const pulse = .55 + .45 * Math.sin(t * 2.2 + r.ph);
       ctx.save(); ctx.shadowColor = r.col; ctx.shadowBlur = 18 * pulse; ctx.strokeStyle = r.col; ctx.lineWidth = 4; ctx.globalAlpha = .5 + .5 * pulse;
@@ -1142,7 +1771,7 @@ const Scene = (() => {
   function drawSurface(t) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = lv.night ? 0.03 : 0.07;
+    ctx.globalAlpha = lv.night ? 0.03 : lv.storm ? 0.12 : 0.07;
     const c = caus[1], sc = 5.5, ox = t * 6, oy = t * 4;
     ctx.setTransform(DPR * sc, 0, 0, DPR * sc, ox * DPR, oy * DPR);
     ctx.fillStyle = c.pat; ctx.fillRect(-ox / sc - 2, -oy / sc - 2, W / sc + 4, H / sc + 4);
@@ -1354,6 +1983,21 @@ function silhouettePath(g, kind, s, ph) {
     g.beginPath(); g.moveTo(-s * .3, sw * s * .03); g.lineTo(-s * .5, sw * s * .1); g.stroke();   // caudal fin is a sweeping line
     return;
   }
+  if (kind === 'orca') {
+    // bulky rounded body, blunt head, big paddle flippers, wide flukes
+    const fl = 0.85 + 0.15 * Math.sin(ph);
+    g.moveTo(s * .5, 0);
+    g.quadraticCurveTo(s * .48, -s * .1, s * .3, -s * .13);
+    g.quadraticCurveTo(-s * .1, -s * .13, -s * .32, -s * .035);
+    g.lineTo(-s * .32, s * .035);
+    g.quadraticCurveTo(-s * .1, s * .13, s * .3, s * .13);
+    g.quadraticCurveTo(s * .48, s * .1, s * .5, 0); g.fill();
+    for (const k of [-1, 1]) { g.beginPath(); g.ellipse(s * .2, k * s * .2, s * .1, s * .055, k * .5, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(-s * .3, 0);
+    g.quadraticCurveTo(-s * .38, -s * .2 * fl, -s * .5, -s * .23 * fl); g.quadraticCurveTo(-s * .43, 0, -s * .5, s * .23 * fl);
+    g.quadraticCurveTo(-s * .38, s * .2 * fl, -s * .3, 0); g.fill();
+    return;
+  }
   if (kind === 'dolphin') {
     // chubby body, short beak, rounded flippers, WIDE horizontal flukes
     const fl = 0.85 + 0.15 * Math.sin(ph);                // flukes beat up/down
@@ -1374,7 +2018,7 @@ function silhouettePath(g, kind, s, ph) {
 
 function buildSilhouettes() {
   const blur = typeof ctx.filter === 'string';
-  for (const kind of ['ray', 'dolphin', 'shark']) {
+  for (const kind of ['ray', 'dolphin', 'shark', 'orca']) {
     SIL[kind] = [];
     for (let f = 0; f < SIL_FRAMES; f++) {
       const c = makeCanvas(SIL_SIZE, SIL_SIZE), g = c.getContext('2d');
@@ -1399,7 +2043,7 @@ class Shadow {
     this.x1 = px + Math.cos(a) * R; this.y1 = py + Math.sin(a) * R;
     this.x = this.x0; this.y = this.y0; this.ang = a;
     this.dur = kind === 'fake' ? rand(.8, 1.1) : rand(2.8, 3.6) / lv.tempo;
-    this.t = 0; this.size = (kind === 'ray' ? rand(230, 290) : kind === 'dolphin' ? rand(250, 300) : kind === 'fake' ? rand(160, 220) : rand(270, 320)) * Math.min(1.25, Math.max(.8, W / 420));
+    this.t = 0; this.size = (kind === 'ray' ? rand(230, 290) : kind === 'dolphin' ? rand(250, 300) : kind === 'orca' ? rand(320, 370) : kind === 'fake' ? rand(160, 220) : rand(270, 320)) * Math.min(1.25, Math.max(.8, W / 420));
     this.alpha = lv.shadowAlpha * (kind === 'fake' ? .8 : 1);
     this.ph = rand(0, 7); this.done = false; this.turnAt = rand(.42, .55);  // shark turns at ~half the pass
     this.gifted = false;
@@ -1413,7 +2057,7 @@ class Shadow {
     if (this.t >= this.dur) this.done = true;
   }
   fade() { const p = this.p; return clamp(Math.min(p / .18, (1 - p) / .18), 0, 1); }
-  draw(g) { drawSil(g, this.draw_kind, this.x, this.y, this.ang, this.size, this.ph, this.alpha * this.fade()); }
+  draw(g, boost = 1) { drawSil(g, this.draw_kind, this.x, this.y, this.ang, this.size, this.ph, Math.min(.85, this.alpha * boost) * this.fade()); }
 }
 
 function drawSil(g, kind, x, y, ang, size, ph, alpha) {
@@ -1593,6 +2237,119 @@ class Eel {
   }
 }
 
+/* ---------------- octopus ink cloud (wreck) ---------------- */
+class Ink {
+  constructor() {
+    this.x = rand(W * .15, W * .85); this.y = rand(H * .22, H * .78);
+    this.t = 0; this.life = rand(3.4, 4.4); this.R = Math.max(W, H) * rand(.36, .48); this.done = false;
+    this.blobs = Array.from({ length: 10 }, () => ({ a: rand(0, 7), d: rand(0, .55), r: rand(.32, .58), ph: rand(0, 7) }));
+  }
+  update(dt) { this.t += dt; if (this.t > this.life) this.done = true; }
+  draw(g, t) {
+    const k = this.t / this.life, grow = easeOut(clamp(this.t / .7, 0, 1)), a = k < .7 ? 1 : (1 - k) / .3;
+    g.save();
+    for (const b of this.blobs) {
+      const x = this.x + Math.cos(b.a + t * .15) * b.d * this.R * grow, y = this.y + Math.sin(b.a + t * .15) * b.d * this.R * grow;
+      const r = b.r * this.R * grow * (1 + .06 * Math.sin(t * 1.7 + b.ph));
+      const gr = g.createRadialGradient(x, y, r * .1, x, y, r);
+      gr.addColorStop(0, `rgba(14,8,24,${.94 * a})`); gr.addColorStop(.6, `rgba(20,12,34,${.7 * a})`); gr.addColorStop(1, 'rgba(20,12,34,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.restore();
+  }
+}
+
+/* ---------------- anglerfish (abyss): its lure creeps towards the finger ---------------- */
+class Angler {
+  constructor(fx, fy) {
+    const a = rand(0, Math.PI * 2), R = Math.hypot(W, H) * .55;
+    this.x = W / 2 + Math.cos(a) * R; this.y = H / 2 + Math.sin(a) * R;
+    this.ang = Math.atan2(fy - this.y, fx - this.x);
+    this.len = 120 * clamp(W / 420, .85, 1.3); this.t = 0; this.life = rand(8, 10);
+    this.mode = 'hunt'; this.mt = 0; this.alpha = 1; this.open = 0; this.done = false; this.ph = rand(0, 7);
+  }
+  get lx() { return this.x + Math.cos(this.ang) * this.len * .78 + Math.cos(this.ang + 1.57) * Math.sin(this.ph * .8) * 6; }
+  get ly() { return this.y + Math.sin(this.ang) * this.len * .78 + Math.sin(this.ang + 1.57) * Math.sin(this.ph * .8) * 6; }
+  update(dt, fx, fy, holding) {
+    this.t += dt; this.ph += dt * 3;
+    if (this.mode === 'hunt') {
+      const want = holding ? Math.atan2(fy - this.ly, fx - this.lx) : this.ang + Math.sin(this.t) * .3;
+      this.ang = angLerp(this.ang, want, clamp(dt * 1.3, 0, 1));
+      const sp = 34 + this.t * 3.5;
+      this.x += Math.cos(this.ang) * sp * dt; this.y += Math.sin(this.ang) * sp * dt;
+      if (this.t > this.life) { this.mode = 'leave'; this.mt = 0; }
+    } else if (this.mode === 'snap') {
+      this.mt += dt; this.open = this.mt < .12 ? this.mt / .12 : Math.max(0, 1 - (this.mt - .12) * 4);
+      if (this.mt > .45) { this.mode = 'leave'; this.mt = 0; }
+    } else {
+      this.mt += dt; this.ang += dt * 1.4;
+      this.x += Math.cos(this.ang) * 110 * dt; this.y += Math.sin(this.ang) * 110 * dt;
+      this.alpha = Math.max(0, 1 - this.mt / 1.4); if (this.alpha <= 0) this.done = true;
+    }
+  }
+  hits(fx, fy) { return this.mode === 'hunt' && dist(fx, fy, this.lx, this.ly) < 28; }
+  snap() { this.mode = 'snap'; this.mt = 0; }
+  draw(g, t) {
+    const s = this.len;
+    g.save(); g.globalAlpha = this.alpha;
+    g.translate(this.x, this.y); g.rotate(this.ang);
+    // body: dark, rimmed by faint blue light
+    const gr = g.createRadialGradient(-s * .05, 0, 2, 0, 0, s * .45);
+    gr.addColorStop(0, '#2a3446'); gr.addColorStop(1, '#0a0f18');
+    g.fillStyle = gr; g.strokeStyle = 'rgba(120,200,255,.35)'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(0, 0, s * .4, s * .3 * (1 + this.open * .15), 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-s * .36, 0); g.lineTo(-s * .62, -s * .16 + Math.sin(this.ph) * 4); g.lineTo(-s * .62, s * .16 + Math.sin(this.ph) * 4); g.closePath(); g.fill(); g.stroke();
+    // wide mouth with needle teeth (white, no gore)
+    const mw = s * .26, mo = s * .05 + this.open * s * .1;
+    g.fillStyle = '#05070c'; g.beginPath(); g.ellipse(s * .33, 0, mo, mw, 0, 0, 7); g.fill();
+    g.fillStyle = '#e8f2f6';
+    for (let i = -3; i <= 3; i++) { const y = i * mw / 3.6; g.beginPath(); g.moveTo(s * .33 + mo * .9, y - 2.5); g.lineTo(s * .33 + mo * .2, y); g.lineTo(s * .33 + mo * .9, y + 2.5); g.fill(); }
+    // eyes
+    g.fillStyle = '#cfe8ff'; for (const k of [-1, 1]) { g.beginPath(); g.arc(s * .18, k * s * .14, 3, 0, 7); g.fill(); }
+    g.restore();
+    // stalk + glowing lure (world coordinates)
+    const bx = this.x + Math.cos(this.ang) * s * .2, by = this.y + Math.sin(this.ang) * s * .2;
+    g.save(); g.globalAlpha = this.alpha;
+    g.strokeStyle = 'rgba(160,210,255,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + Math.cos(this.ang - .9) * s * .5, by + Math.sin(this.ang - .9) * s * .5, this.lx, this.ly); g.stroke();
+    const pul = .75 + .25 * Math.sin(t * 5 + this.ph);
+    const lg = g.createRadialGradient(this.lx, this.ly, 1, this.lx, this.ly, 34 * pul);
+    lg.addColorStop(0, 'rgba(240,255,255,1)'); lg.addColorStop(.25, 'rgba(120,255,230,.85)'); lg.addColorStop(1, 'rgba(60,200,255,0)');
+    g.fillStyle = lg; g.beginPath(); g.arc(this.lx, this.ly, 34 * pul, 0, 7); g.fill();
+    g.restore();
+  }
+}
+
+/* ---------------- pearl oyster: slide the finger onto it for bonus gold ---------------- */
+class Pearl {
+  constructor(fx, fy) {
+    const a = rand(0, Math.PI * 2), d = rand(95, 160);
+    this.x = clamp(fx + Math.cos(a) * d, 40, W - 40); this.y = clamp(fy + Math.sin(a) * d, H * .16, H - 60);
+    this.t = 0; this.life = 4.6; this.done = false; this.rot = rand(-.6, .6);
+  }
+  update(dt) { this.t += dt; if (this.t > this.life) this.done = true; }
+  hits(fx, fy) { return dist(fx, fy, this.x, this.y) < 38; }
+  draw(g, t) {
+    const pop = easeOut(clamp(this.t / .35, 0, 1)), left = this.life - this.t;
+    if (left < 1.2 && Math.sin(t * 22) < 0) return;              // blinks before it closes
+    g.save(); g.translate(this.x, this.y); g.rotate(this.rot); g.scale(pop, pop);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(4, 6, 24, 18, 0, 0, 7); g.fill();
+    const shell = (dy, flip) => {
+      const gr = g.createLinearGradient(0, -20, 0, 20); gr.addColorStop(0, '#d9c3e8'); gr.addColorStop(1, '#7a6290');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(0, dy, 23, 13, 0, flip ? 0 : Math.PI, flip ? Math.PI : 0); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(0, dy); g.lineTo(i * 9, dy + (flip ? 12 : -12)); g.stroke(); }
+    };
+    shell(-3, false); shell(3, true);
+    g.fillStyle = '#f4e8f8'; g.beginPath(); g.ellipse(0, 0, 18, 5, 0, 0, 7); g.fill();
+    const pg = g.createRadialGradient(-3, -3, 1, 0, 0, 9); pg.addColorStop(0, '#ffffff'); pg.addColorStop(.6, '#f2f0ff'); pg.addColorStop(1, '#b9b0d8');
+    g.fillStyle = pg; g.beginPath(); g.arc(0, 0, 8.5, 0, 7); g.fill();
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 + .5 * Math.sin(t * 6);
+    g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const an = i / 8 * 7 + t, r = i % 2 ? 3 : 15; g.lineTo(Math.cos(an) * r, Math.sin(an) * r - 4); } g.fill();
+    g.restore();
+  }
+}
+
 /* ============================================================
  * Visual effects + Haptics + FeedbackManager
  * ============================================================ */
@@ -1601,6 +2358,7 @@ const FX = {
   darken: 0, darkenTo: 0,       // shadow passing: screen dims
   red: 0, redTo: 0,             // attack: red edge glow
   murk: 0, murkTo: 0,           // attack: water turns turbid
+  gold: 0, goldTo: 0,           // feeding frenzy: golden edge glow
   flash: 0, flashCol: '255,255,255',
   shake: 0,
 
@@ -1644,7 +2402,7 @@ const FX = {
     this.cracks = { x, y, lines, rings, t: 0 };
   },
 
-  reset() { this.ripples = []; this.parts = []; this.texts = []; this.cracks = null; this.darken = this.darkenTo = this.red = this.redTo = this.murk = this.murkTo = this.flash = this.shake = 0; },
+  reset() { this.ripples = []; this.parts = []; this.texts = []; this.cracks = null; this.gold = this.goldTo = this.darken = this.darkenTo = this.red = this.redTo = this.murk = this.murkTo = this.flash = this.shake = 0; },
 
   update(dt) {
     for (const r of this.ripples) r.t += dt;
@@ -1668,6 +2426,7 @@ const FX = {
     this.darken = ap(this.darken, this.darkenTo, 2.5);
     this.red = ap(this.red, this.redTo, 8);
     this.murk = ap(this.murk, this.murkTo, 3);
+    this.gold = ap(this.gold, this.goldTo, 4);
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.shake = Math.max(0, this.shake - dt * 1.8);
     if (this.cracks) this.cracks.t += dt;
@@ -1740,6 +2499,12 @@ const FX = {
       const pulse = .75 + .25 * Math.sin(t * 22);
       const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .28, W / 2, H / 2, Math.max(W, H) * .72);
       v.addColorStop(0, 'rgba(255,0,30,0)'); v.addColorStop(1, `rgba(255,20,40,${.75 * this.red * pulse})`);
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+    }
+    if (this.gold > .01) {
+      const pulse = .7 + .3 * Math.sin(t * 9);
+      const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+      v.addColorStop(0, 'rgba(255,210,60,0)'); v.addColorStop(1, `rgba(255,200,40,${.55 * this.gold * pulse})`);
       g.fillStyle = v; g.fillRect(0, 0, W, H);
     }
     if (this.cracks) this.drawCrack(g);
@@ -1928,6 +2693,38 @@ const FeedbackManager = {
     Haptics.play([0, 300], [0, 255]);
   },
 
+  frenzy(x, y) {
+    FX.goldTo = 1; FX.flash = .35; FX.flashCol = '255,230,140';
+    FX.burst(x, y, 26, 'star', { cols: ['#fff6c4', '#ffd34d', '#ffffff'], smin: 80, smax: 260, rmin: 3, rmax: 6, lmin: .6, lmax: 1.1 });
+    FX.text(W / 2, H * .34, T('frenzy'), '#ffd34d', 40, 2.2);
+    Sfx.frenzy();
+    Haptics.play([0, 25, 40, 25, 40, 25, 40, 60], [0, 140, 0, 170, 0, 200, 0, 255]);
+  },
+  frenzyEnd() { FX.goldTo = 0; },
+
+  pearl(x, y, n) {
+    FX.burst(x, y, 18, 'sparkle', { cols: ['#ffffff', '#f2e8ff', '#bff4ff'], smin: 40, smax: 160, rmin: 2, rmax: 5, lmin: .5, lmax: 1 });
+    FX.burst(x, y, 5, 'coin', { smin: 30, smax: 90, rmin: 6, rmax: 8, lmin: .8, lmax: 1.2 });
+    FX.ripple(x, y, 90, 2.5, .8, '240,230,255');
+    FX.text(x, y - 40, T('pearlGot', { n }), '#f2e8ff', 24, 1.4);
+    Sfx.pearl();
+    Haptics.play([0, 20, 50, 30], [0, 120, 0, 180]);
+  },
+
+  anglerSnap(x, y, lost) {
+    FX.flash = .5; FX.flashCol = '120,255,230'; FX.shake = .4;
+    FX.burst(x, y, 14, 'bubble', { smin: 40, smax: 160, rmin: 2, rmax: 5, rise: 40, lmin: .6, lmax: 1.1 });
+    FX.text(x, y - 50, T('anglerHit', { n: lost }), '#7ff3e0', 22, 1.5);
+    Sfx.anglerSnap();
+    Haptics.play([0, 120, 40, 60], [0, 230, 0, 150]);
+  },
+
+  bolt() {
+    FX.flash = .6; FX.flashCol = '235,245,255';
+    Sfx.thunder();
+    Haptics.play([0, 30, 80, 140], [0, 120, 0, 90]);
+  },
+
   multUp(level, m, x, y) {
     FX.text(x, y - 70, 'x' + m, ['#fff', '#7ff3ff', '#ffb13c', '#ff6bd1'][level] || '#fff', 34, 1.1);
     FX.ripple(x, y, 170, 4, 1, '255,240,170');
@@ -1983,7 +2780,7 @@ const AdManager = (() => {
  *   SharkAttack -> RoundWon (lifted in time) | Bitten (still holding)
  *   Bitten -> (revive ad) -> Idle (pot kept) | round over
  * ============================================================ */
-const ST = { Idle: 'Idle', Feeding: 'Feeding', ShadowPassing: 'ShadowPassing', SharkAttack: 'SharkAttack', Bitten: 'Bitten', RoundWon: 'RoundWon' };
+const ST = { Idle: 'Idle', Feeding: 'Feeding', ShadowPassing: 'ShadowPassing', SharkAttack: 'SharkAttack', Bitten: 'Bitten', RoundWon: 'RoundWon', Dodged: 'Dodged' };
 
 const Game = {
   mode: 'menu',            // menu | play | pause
@@ -1996,12 +2793,25 @@ const Game = {
   shark: null, attack: null,
   revived: false, reviveUsed: false, closeCall: false, banked: 0, lost: 0, rareShown: false,
   endTimer: 0, lastSpawn: 0,
-  get lv() { return Scene.lv; },
+  inks: [], nextInk: 0, anglers: [], nextAngler: 0, pearls: [], nextPearl: 0,
+  frenzy: 0, frenzyDone: false, boltT: 0, nextBolt: 0, dodgeT: 0, dodges: 0,
+  stage: null, cfg: null, streakPct: 0,
+  get lv() { return this.cfg || Scene.lv; },
+
+  /** Effective rules: a world, optionally with challenge-stage modifiers on top. */
+  setup(levelIndex, stageIndex) {
+    this.stage = stageIndex == null ? null : stageIndex;
+    const st = this.stage == null ? null : STAGES[this.stage];
+    this.cfg = Object.assign({}, LEVELS[levelIndex], st ? st.mods : null);
+    this.cfg.gold = st && st.gold ? st.gold : 1;
+  },
 
   /* ---------------- round control ---------------- */
   newRound() {
     this.state = ST.Idle; this.pot = 0; this.holdTime = 0; this.multTime = 0; this.mult = 1; this.multLevel = 0; this.maxMult = 1;
     this.shadow = null; this.shark = null; this.attack = null; this.jellies = []; this.eels = [];
+    this.inks = []; this.anglers = []; this.pearls = []; this.frenzy = 0; this.frenzyDone = false; this.boltT = 0; this.dodges = 0; this.dodgeT = 0;
+    this.stageStars = 0; this.newStarCoins = 0; this.streakPct = 0;
     this.revived = false; this.reviveUsed = false; this.closeCall = false; this.banked = 0; this.lost = 0; this.rareShown = false;
     this.timeScale = 1; this.endTimer = 0;
     FX.reset(); Sfx.humStop(); Sfx.drumsStop();
@@ -2016,13 +2826,18 @@ const Game = {
   /** Finger touches the water. */
   down(x, y, id) {
     if (this.mode !== 'play' || this.holding) return;
-    if (this.state !== ST.Idle) return;
+    if (this.state !== ST.Idle && this.state !== ST.Dodged) return;
     Sfx.ensure();
     this.holding = true; this.pointerId = id; this.fx = x; this.fy = y;
     FeedbackManager.touch(x, y);
+    if (this.state === ST.Dodged) {           // iron finger: back in, pot kept
+      FX.texts = FX.texts.filter(t => t.s !== T('touchAgain'));
+      this.state = ST.Feeding; this.scheduleShadow(false); return;
+    }
     if (!this.revived) {                     // fresh round
       this.pot = 0; this.holdTime = 0; this.multTime = 0; this.scheduleShadow(true);
       this.nextJelly = rand(2, 4); this.nextEel = rand(3.5, 6);
+      this.nextInk = rand(3, 5); this.nextAngler = rand(2.5, 4); this.nextPearl = this.lv.rich ? rand(1.5, 2.5) : rand(3.5, 6); this.nextBolt = rand(1.2, 2.5);
     } else {
       this.scheduleShadow(false);
     }
@@ -2051,18 +2866,32 @@ const Game = {
       this.win(false);
     } else if (this.state === ST.SharkAttack) {
       const remain = this.attack.window - this.attack.t;
-      this.closeCall = remain <= 0.25;
+      const close = remain <= 0.25;
       this.shark.mode = 'miss';
       FeedbackManager.attackEnd();
       FX.texts = FX.texts.filter(t => t.s !== T('release'));
+      Daily.ev('dodge');
+      if (this.lv.dodge) {                     // iron finger: dodge and dive back in
+        this.dodges++;
+        if (close) { const b = Math.round(this.pot * .25) + 10; this.pot += b; Save.d.closeCalls++; Daily.ev('close'); FeedbackManager.closeCall(this.fx, this.fy); }
+        this.state = ST.Dodged; this.dodgeT = 1.8;
+        FX.text(W / 2, H * .3, T('touchAgain'), '#7ff3ff', 38, 1.8);
+        FX.text(this.fx, this.fy - 60, T('dodged', { n: this.dodges }), '#bff4ff', 22, 1.3);
+        return;
+      }
+      this.closeCall = close;
       this.win(this.closeCall);
     }
   },
 
   win(close) {
     let bonus = 0;
-    if (close) { bonus = Math.round(this.pot * .5) + 10; Save.d.closeCalls++; FeedbackManager.closeCall(this.fx, this.fy); }
+    if (close) { bonus = Math.round(this.pot * .5) + 10; Save.d.closeCalls++; Daily.ev('close'); FeedbackManager.closeCall(this.fx, this.fy); }
     this.banked = Math.floor(this.pot) + bonus;
+    // banking streak: +10% per round in a row (max +50%), normal worlds only
+    this.streakPct = this.stage == null ? Math.min(Save.d.streak, 5) * 10 : 0;
+    this.banked = Math.round(this.banked * (1 + this.streakPct / 100));
+    if (this.frenzy > 0) { this.frenzy = 0; FeedbackManager.frenzyEnd(); }
     this.state = ST.RoundWon; this.endTimer = close ? 1.5 : 1.0;
     const r = $('hBank').getBoundingClientRect();
     FeedbackManager.bank(this.fx, this.fy, this.banked, r.left + r.width / 2, r.top + r.height / 2);
@@ -2073,6 +2902,7 @@ const Game = {
 
   bite() {
     this.holding = false; this.pointerId = null;
+    if (this.frenzy > 0) { this.frenzy = 0; FeedbackManager.frenzyEnd(); }
     this.lost = Math.floor(this.pot);
     this.state = ST.Bitten; this.endTimer = 1.1;
     this.shark.mode = 'bite'; this.shark.t = 0;
@@ -2083,16 +2913,28 @@ const Game = {
   finishRound(won) {
     const d = Save.d;
     d.totalGamesPlayed++;
+    this.newBest = false;
     if (won) {
       d.coins += this.banked;
-      this.newBest = this.banked > d.best;
-      if (this.newBest) d.best = this.banked;
-      const li = Scene.index;
-      d.bestByLevel[li] = Math.max(d.bestByLevel[li] || 0, this.banked);
-      const nx = li + 1;
-      if (nx < LEVELS.length && d.unlocked < nx && this.banked >= LEVELS[nx].unlockNeed) {
-        d.unlocked = nx; this.unlockedNow = nx;
+      d.streak++; d.bestStreak = Math.max(d.bestStreak, d.streak);
+      Daily.ev('win'); Daily.ev('total', this.banked); Daily.ev('bank', this.banked); Daily.ev('hold', Math.floor(this.holdTime));
+      if (this.stage == null) {
+        this.newBest = this.banked > d.best;
+        if (this.newBest) d.best = this.banked;
+        const li = Scene.index;
+        d.bestByLevel[li] = Math.max(d.bestByLevel[li] || 0, this.banked);
+        const nx = li + 1;
+        if (nx < LEVELS.length && d.unlocked < nx && this.banked >= LEVELS[nx].unlockNeed) {
+          d.unlocked = nx; this.unlockedNow = nx;
+        }
       }
+    } else d.streak = 0;
+    if (this.stage != null) {
+      const score = won ? this.banked : 0, st = STAGES[this.stage];
+      const stars = st.stars.filter(v => score >= v).length, old = d.stars[this.stage] || 0;
+      this.stageStars = stars; this.newStarCoins = 0;
+      if (stars > old) { this.newStarCoins = (stars - old) * STAR_REWARD; d.coins += this.newStarCoins; d.stars[this.stage] = stars; }
+      if (stars > 0) Daily.ev('stage');
     }
     Save.save();
     UI.updateHud();
@@ -2100,10 +2942,16 @@ const Game = {
 
   revive() {
     this.reviveUsed = true; this.revived = true;
-    this.state = ST.Idle; this.shark = null; this.attack = null; this.shadow = null; this.timeScale = 1;
+    this.state = ST.Idle; this.shark = null; this.attack = null; this.shadow = null; this.timeScale = 1; this.anglers = []; this.inks = [];
     FX.cracks = null; FX.flash = 0;
     this.lost = 0;
     UI.toast(T('revived'));
+  },
+
+  startFrenzy() {
+    if (this.state !== ST.Feeding && this.state !== ST.ShadowPassing) return;
+    this.frenzy = 4.2; this.frenzyDone = true;
+    FeedbackManager.frenzy(this.fx, this.fy); Daily.ev('frenzy');
   },
 
   /* ---------------- shark attack ---------------- */
@@ -2115,6 +2963,7 @@ const Game = {
     this.state = ST.SharkAttack;
     this.shark = { x: sh.x, y: sh.y, sx: sh.x, sy: sh.y, ang: sh.ang, len: sh.size, ph: sh.ph, mode: 'attack', t: 0, alpha: 1, open: 0 };
     this.shadow = null;
+    if (this.frenzy > 0) { this.frenzy = 0; FeedbackManager.frenzyEnd(); }
     for (const f of this.fish) f.state = 'flee';
     FX.burst(this.fx, this.fy, 12, 'silt', { smin: 10, smax: 40, rmin: 4, rmax: 10, lmin: 1, lmax: 2, jit: 120 });
     FeedbackManager.attackStart(win);
@@ -2168,12 +3017,13 @@ const Game = {
     const lv = this.lv;
     const active = this.fish.filter(f => f.state !== 'flee' && f.state !== 'leave');
     let target = this.mode === 'menu' ? 7 : 4;
-    if (this.holding && this.state !== ST.SharkAttack) target = 4 + Math.min(6, Math.floor(this.holdTime * .55));
+    if (this.holding && this.state !== ST.SharkAttack) target = 4 + Math.min(6, Math.floor(this.holdTime * .55)) + (this.frenzy > 0 ? 5 : 0);
     if (this.state === ST.SharkAttack || this.state === ST.Bitten) target = 0;
     this.lastSpawn -= dt;
-    if (active.length < target && this.lastSpawn <= 0) { this.spawnFish(pick(lv.fish)); this.lastSpawn = this.holding ? .35 : 1.2; }
+    if (active.length < target && this.lastSpawn <= 0) { this.spawnFish(pick(lv.fish)); this.lastSpawn = this.holding ? (this.frenzy > 0 ? .12 : .35) : 1.2; }
     // rare fish after a while
-    if (this.holding && this.state !== ST.SharkAttack && this.holdTime > 5 && !active.some(f => f.rare) && Math.random() < dt * .18) {
+    const rich = lv.rich;
+    if (this.holding && this.state !== ST.SharkAttack && this.holdTime > (rich ? 1.5 : 5) && active.filter(f => f.rare).length < (rich ? 3 : 1) && Math.random() < dt * (rich ? .7 : .18)) {
       const key = this.holdTime > 11 && Math.random() < .5 ? 'gold' : lv.rare;
       this.spawnFish(key, true);
     }
@@ -2195,18 +3045,24 @@ const Game = {
     const gi = { fx: this.fx, fy: this.fy, holding: this.holding && !inAttack, tempo: lv.tempo, timeScale: 1, slow: this.state === ST.ShadowPassing && this.shadow && this.shadow.kind === 'shark' };
     for (const f of this.fish) {
       if (f.update(dt, gi) && this.holding && (this.state === ST.Feeding || this.state === ST.ShadowPassing)) {
-        const v = f.sp.val * this.mult;
+        const v = Math.round(f.sp.val * this.mult * (lv.gold || 1) * (this.frenzy > 0 ? 2 : 1));
         this.pot += v;
         FeedbackManager.feed(this.fx + rand(-10, 10), this.fy + rand(-10, 10), f.rare);
+        if (this.frenzy > 0 && Math.random() < .5) FX.text(this.fx + rand(-40, 40), this.fy - rand(30, 60), '+' + v, '#ffe27a', 16, .7);
         if (f.rare) {
           FX.text(this.fx, this.fy - 46, '+' + v, '#ffd34d', 24);
-          if (!f.shown) { f.shown = true; UI.toast(T(f.key === 'gold' ? 'golden' : 'rare')); }
+          if (!f.shown) { f.shown = true; Daily.ev('rare'); UI.toast(T(f.key === 'gold' ? 'golden' : 'rare')); }
         }
       }
     }
 
     if (this.mode === 'play') this.updateRound(rdt, dt);
     this.updateShark(rdt);
+    if (lv.storm) {                            // rain on the surface
+      if (Math.random() < .8) FX.ripple(rand(0, W), rand(0, H), rand(10, 26), 1, rand(.4, .7), '220,235,245');
+      this.boltT = Math.max(0, this.boltT - rdt);
+      if (this.mode === 'menu') { this.nextBolt -= rdt; if (this.nextBolt <= 0) { this.nextBolt = rand(5, 9); this.boltT = .5; FX.flash = .35; FX.flashCol = '235,245,255'; } }
+    }
     FX.update(dt);
     if (this.mode === 'play') UI.updateHud();
   },
@@ -2218,9 +3074,43 @@ const Game = {
       // multiplier tiers x1 -> x2 -> x5 -> x10
       let lvl = 0;
       for (let i = 0; i < MULT_TIERS.length; i++) if (this.multTime * lv.tempo >= MULT_TIERS[i].t) lvl = i;
-      if (lvl > this.multLevel) FeedbackManager.multUp(lvl, MULT_TIERS[lvl].m, this.fx, this.fy);
+      if (lvl > this.multLevel) { FeedbackManager.multUp(lvl, MULT_TIERS[lvl].m, this.fx, this.fy); if (lvl === MULT_TIERS.length - 1) Daily.ev('x10'); }
       this.multLevel = lvl; this.mult = MULT_TIERS[lvl].m; this.maxMult = Math.max(this.maxMult, this.mult);
-      this.pot += 1 * this.mult * rdt;
+      this.pot += 1 * this.mult * rdt * (lv.gold || 1) * (this.frenzy > 0 ? 2 : 1);
+
+      // feeding frenzy: a few seconds of double gold, no shadows
+      if (this.frenzy > 0) { this.frenzy -= rdt; if (this.frenzy <= 0) FeedbackManager.frenzyEnd(); }
+      else if (!this.frenzyDone && st === ST.Feeding && this.holdTime > 6 && Math.random() < rdt * .06) this.startFrenzy();
+
+      // pearls
+      if (lv.pearl !== false && !this.pearls.length) {
+        this.nextPearl -= rdt;
+        if (this.nextPearl <= 0) { this.pearls.push(new Pearl(this.fx, this.fy)); Sfx.tick(); this.nextPearl = lv.rich ? rand(2, 3.5) : rand(6, 10); }
+      }
+      for (const pr of this.pearls) if (!pr.got && pr.hits(this.fx, this.fy)) {
+        pr.got = true; pr.done = true;
+        const n = Math.round((15 + this.pot * .1) * (lv.gold || 1)); this.pot += n;
+        FeedbackManager.pearl(pr.x, pr.y, n); Daily.ev('pearl');
+      }
+      // ink clouds
+      if (lv.ink) {
+        this.nextInk -= rdt;
+        if (this.nextInk <= 0) { this.inks.push(new Ink()); Sfx.ink(); UI.toast(T('inkWarn')); this.nextInk = rand(lv.inkGap[0], lv.inkGap[1]); }
+      }
+      // anglerfish
+      if (lv.angler && !this.anglers.length) {
+        this.nextAngler -= rdt;
+        if (this.nextAngler <= 0) { this.anglers.push(new Angler(this.fx, this.fy)); UI.toast(T('anglerWarn')); this.nextAngler = rand(lv.anglerGap[0], lv.anglerGap[1]); }
+      }
+      for (const a of this.anglers) if (a.hits(this.fx, this.fy)) {
+        a.snap(); const lost = Math.floor(this.pot * .3); this.pot -= lost; this.multTime = 0; this.multLevel = 0; this.mult = 1;
+        FeedbackManager.anglerSnap(this.fx, this.fy, lost);
+      }
+      // lightning
+      if (lv.storm) {
+        this.nextBolt -= rdt;
+        if (this.nextBolt <= 0) { this.boltT = .55; FeedbackManager.bolt(); this.nextBolt = rand(2.2, 4.5); }
+      }
 
       // traps
       if (lv.jelly) {
@@ -2242,23 +3132,26 @@ const Game = {
 
       // shadows
       if (st === ST.Feeding) {
-        this.nextShadow -= rdt;
+        if (this.frenzy <= 0) this.nextShadow -= rdt;
         if (this.nextShadow <= 0) {
           const w = Object.assign({}, lv.weights);
           w.shark += this.holdTime * lv.sharkRamp;
           let kind = weighted(w);
           if (this.holdTime > 20) kind = 'shark';            // nobody stays forever
-          if (lv.fakes && Math.random() < .35) kind = 'fake';
+          if (lv.fakes && Math.random() < (lv.fakeRate || .35)) kind = 'fake';
           this.shadow = new Shadow(kind, this.fx, this.fy, lv);
           this.state = ST.ShadowPassing; this.beatT = 0;
           if (kind !== 'fake') FeedbackManager.shadowStart(lv); else Sfx.whoosh(.12);
+          if (kind === 'orca') Sfx.orca();
+          if (lv.storm && kind !== 'fake') this.nextBolt = Math.min(this.nextBolt, rand(.5, 1.1));   // always a glimpse
         }
       } else {
         const sh = this.shadow;
         sh.update(rdt);
         if (sh.kind !== 'fake') {
           this.beatT += rdt;
-          if (this.beatT > 1.05) { this.beatT = 0; FeedbackManager.shadowBeat(); }
+          // audio tell: the heart races when it's a shark
+          if (this.beatT > (sh.kind === 'shark' ? .62 : 1.05)) { this.beatT = 0; FeedbackManager.shadowBeat(); }
         }
         if (sh.kind === 'shark' && sh.p >= sh.turnAt) { this.startAttack(sh); return; }
         if (sh.kind === 'dolphin' && !sh.gifted && sh.p > .5) {
@@ -2267,14 +3160,22 @@ const Game = {
           this.pot += g; FeedbackManager.dolphinGift(this.fx + rand(-40, 40), this.fy + rand(-40, 40), g);
         }
         if (sh.kind === 'ray' && !sh.told && sh.p > .55) { sh.told = true; FX.text(W / 2, H * .24, T('rayPass'), '#bff4ff', 20, 1.4); }
+        if (sh.kind === 'orca' && !sh.gifted && sh.p > .5) { sh.gifted = true; FX.text(W / 2, H * .24, T('orcaPass'), '#ffffff', 22, 1.6); this.startFrenzy(); }
         if (sh.done) {
           if (sh.kind !== 'fake') FeedbackManager.shadowEnd();
           this.shadow = null; this.state = ST.Feeding; this.scheduleShadow(false);
         }
       }
-    } else if (st === ST.Idle && this.revived) {
-      // waiting for the finger after a revive - nothing ticks
+    } else if (st === ST.Dodged) {
+      this.dodgeT -= rdt;
+      if (this.dodgeT <= 0) { FX.texts = FX.texts.filter(t => t.s !== T('touchAgain')); this.win(false); }
     }
+    for (const a of this.anglers) a.update(rdt, this.fx, this.fy, this.holding);
+    this.anglers = this.anglers.filter(a => !a.done);
+    for (const i of this.inks) i.update(rdt);
+    this.inks = this.inks.filter(i => !i.done);
+    for (const pr of this.pearls) pr.update(rdt);
+    this.pearls = this.pearls.filter(pr => !pr.done);
     for (const j of this.jellies) j.update(dt);
     this.jellies = this.jellies.filter(j => !j.done);
     for (const e of this.eels) e.update(rdt);
@@ -2295,7 +3196,7 @@ const Game = {
     if (FX.shake > 0) ctx.translate(rand(-1, 1) * FX.shake * 14, rand(-1, 1) * FX.shake * 14);
     Scene.drawFloor(t);
     Scene.drawPlants(t, this.fx, this.fy, this.holding);
-    if (this.shadow) this.shadow.draw(ctx);
+    if (this.shadow) this.shadow.draw(ctx, lv.storm ? 1 + this.boltT * 9 : 1);
     if (this.shark && this.shark.mode === 'attack') {
       // the silhouette fades as the real shark rises into view
       const p = this.attack.t / this.attack.window;
@@ -2305,6 +3206,8 @@ const Game = {
     const tint = cosmetic('water', Save.d.equip.water).tint;
     if (tint) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = tint.replace(/[\d.]+\)$/, '0.9)'); ctx.fillRect(0, 0, W, H); ctx.restore(); ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); }
 
+    for (const i of this.inks) i.draw(ctx, t);
+    for (const pr of this.pearls) pr.draw(ctx, t);
     for (const f of this.fish) f.drawShadow(ctx);
     for (const f of this.fish) f.draw(ctx);
 
@@ -2316,6 +3219,8 @@ const Game = {
     }
     for (const j of this.jellies) j.draw(ctx, t);
     for (const e of this.eels) e.draw(ctx, t);
+    for (const a of this.anglers) a.draw(ctx, t);
+    if (lv.storm) this.drawStorm(t);
 
     if (lv.night) this.drawNight(t);
     Scene.drawMotes(1 / 60, t);
@@ -2328,7 +3233,7 @@ const Game = {
 
     FX.drawOverlays(ctx, t);
     FX.drawTexts(ctx);
-    if (this.mode === 'play' && this.state === ST.Idle && !UI.cardOpen) this.drawHint(t);
+    if (this.mode === 'play' && (this.state === ST.Idle || this.state === ST.Dodged) && !UI.cardOpen) this.drawHint(t);
   },
 
   nightC: null,
@@ -2344,30 +3249,45 @@ const Game = {
     const hole = (x, y, r, k) => { const gr = g.createRadialGradient(x * sc, y * sc, 0, x * sc, y * sc, r * sc); gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(.55, `rgba(0,0,0,${k * .8})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); };
     if (this.press > .02) hole(this.fx, this.fy, 150 + Math.sin(t * 3) * 6, this.press);
     else hole(W / 2, H * .55, 120, .6);
-    hole(W * .78, H * .12, 220, .35);   // moonlight patch
+    if (this.lv.id !== 'abyss') hole(W * .78, H * .12, 220, .35);   // moonlight patch (none in the abyss)
+    for (const a of this.anglers) hole(a.lx, a.ly, 90, .9 * a.alpha);
+    for (const pr of this.pearls) hole(pr.x, pr.y, 60, .7);
     ctx.drawImage(c, 0, 0, W, H);
   },
 
+  /** Storm: darker sky tint + lightning bolt on the surface. */
+  drawStorm(t) {
+    ctx.fillStyle = `rgba(10,20,30,${.18 - this.boltT * .3})`; ctx.fillRect(0, 0, W, H);
+    if (this.boltT > .3) {
+      ctx.save(); ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.lineWidth = 3; ctx.shadowColor = '#bff4ff'; ctx.shadowBlur = 20;
+      let x = W * (.2 + ((t * 7919) % 1) * .6), y = 0; ctx.beginPath(); ctx.moveTo(x, y);
+      while (y < H * .55) { x += rand(-40, 40); y += rand(30, 60); ctx.lineTo(x, y); }
+      ctx.stroke(); ctx.restore();
+    }
+  },
+
   drawHint(t) {
-    const x = W / 2, y = H * .58, k = (t % 1.6) / 1.6;
+    const dodge = this.state === ST.Dodged;
+    const x = dodge ? this.fx : W / 2, y = dodge ? this.fy : H * .58, k = (t % 1.6) / 1.6;
     ctx.save();
     ctx.strokeStyle = `rgba(255,255,255,${.7 * (1 - k)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(x, y, 30 + k * 60, 0, 7); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 14 + Math.sin(t * 4) * 2, 0, 7); ctx.fill();
     ctx.font = "900 22px 'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif"; ctx.textAlign = 'center';
     ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,30,48,.8)'; ctx.lineJoin = 'round';
-    const s = this.revived ? T('revived') : T('holdHint');
+    const s = dodge ? T('touchAgain') + ' ' + Math.max(0, this.dodgeT).toFixed(1) : this.revived ? T('revived') : T('holdHint');
     ctx.strokeText(s, x, y + 110); ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 110);
     ctx.restore();
   },
 };
 
 /* ---------------- input: press-and-hold ---------------- */
-cv.addEventListener('pointerdown', e => { e.preventDefault(); Sfx.ensure(); Game.down(e.clientX, e.clientY, e.pointerId); });
-cv.addEventListener('pointermove', e => Game.move(e.clientX, e.clientY, e.pointerId));
-cv.addEventListener('pointerup', e => Game.up(e.pointerId));
-cv.addEventListener('pointercancel', e => Game.up(e.pointerId));
-cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') Game.up(e.pointerId); });
+const inParty = () => Game.mode === 'party';
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Sfx.ensure(); if (inParty()) Party.down(e.clientX, e.clientY, e.pointerId); else Game.down(e.clientX, e.clientY, e.pointerId); });
+cv.addEventListener('pointermove', e => { if (inParty()) Party.move(e.clientX, e.clientY, e.pointerId); else Game.move(e.clientX, e.clientY, e.pointerId); });
+cv.addEventListener('pointerup', e => { if (inParty()) Party.up(e.pointerId); else Game.up(e.pointerId); });
+cv.addEventListener('pointercancel', e => { if (inParty()) Party.up(e.pointerId); else Game.up(e.pointerId); });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { if (inParty()) Party.up(e.pointerId); else Game.up(e.pointerId); } });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------------- main loop ---------------- */
@@ -2376,10 +3296,474 @@ function frame(now) {
   requestAnimationFrame(frame);
   const rdt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   try {
-    if (Game.mode !== 'pause') Game.update(rdt);
-    Game.draw();
+    if (Game.mode === 'party') { Party.update(rdt); Party.draw(); }
+    else { if (Game.mode !== 'pause') Game.update(rdt); if (Game.mode === 'pause' && Party.active) Party.draw(); else Game.draw(); }
   } catch (e) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); console.error(e); }
 }
+
+/* ============================================================
+ * Party mode - 2 to 4 players on one phone (multi-touch).
+ *  - Every player owns a zone of the screen and holds a finger in it.
+ *  - The round starts when everyone is holding. Gold and multiplier grow per player.
+ *  - Lift = bank your gold for this round (you are out until the next round).
+ *  - The shark goes for the greediest finger: the target must lift in time or lose it all.
+ *  - The last finger still in the water banks +25%.
+ *  - After all rounds the most gold wins.
+ * ============================================================ */
+const PCOLS = ['#ff5a6a', '#3dbbff', '#ffd23a', '#5fe08a'];
+
+const Party = {
+  active: false, players: [], n: 2, rounds: 5, round: 0, phase: 'ready',
+  t: 0, phaseT: 0, shadow: null, nextShadow: 0, shark: null, attack: null, target: null,
+  jellies: [], nextJelly: 0, timeScale: 1, frenzy: 0, frenzyDone: false, beatT: 0, boltT: 0, nextBolt: 0,
+  ztexts: [], nightC: null,
+  get lv() { return Scene.lv; },
+
+  /* ---------------- setup ---------------- */
+  start(n, rounds, lvIndex) {
+    this.n = n; this.rounds = rounds;
+    Game.cfg = null; Scene.setLevel(lvIndex); Game.fish = [];
+    this.players = [];
+    for (let i = 0; i < n; i++) this.players.push({ i, col: PCOLS[i], total: 0, pointerId: null, holding: false, fx: 0, fy: 0, press: 0, fish: [], lastSpawn: 0 });
+    this.layout();
+    this.round = 0; this.active = true; this.ztexts = [];
+    FX.reset(); Sfx.humStop(); Sfx.drumsStop();
+    Game.mode = 'party';
+    this.nextRound();
+  },
+
+  /** Zones: P1 always sits at the bottom (phone owner); top zones are rotated 180°. */
+  layout() {
+    const P = Math.PI, h2 = H / 2, w2 = W / 2;
+    const Z = {
+      2: [{ x: 0, y: h2, w: W, h: h2, rot: 0 }, { x: 0, y: 0, w: W, h: h2, rot: P }],
+      3: [{ x: 0, y: h2, w: w2, h: h2, rot: 0 }, { x: w2, y: h2, w: w2, h: h2, rot: 0 }, { x: 0, y: 0, w: W, h: h2, rot: P }],
+      4: [{ x: 0, y: h2, w: w2, h: h2, rot: 0 }, { x: w2, y: h2, w: w2, h: h2, rot: 0 }, { x: w2, y: 0, w: w2, h: h2, rot: P }, { x: 0, y: 0, w: w2, h: h2, rot: P }],
+    }[this.n];
+    this.players.forEach((p, i) => { p.z = Z[i]; if (!p.holding) { p.fx = Z[i].x + Z[i].w / 2; p.fy = Z[i].y + Z[i].h / 2; } });
+  },
+
+  nextRound() {
+    this.round++; this.phase = 'ready';
+    for (const p of this.players) {
+      Object.assign(p, { state: 'wait', pot: 0, mult: 1, multLevel: 0, multTime: 0, holdT: 0, banked: 0, lost: 0, last: false, close: false });
+      if (p.holding) p.state = 'ready';          // a finger still down from last round counts as ready
+    }
+    this.shadow = null; this.shark = null; this.attack = null; this.target = null; this.jellies = [];
+    this.frenzy = 0; this.frenzyDone = false; FX.goldTo = 0; FX.redTo = 0; FX.murkTo = 0; FX.darkenTo = 0;
+    this.nextJelly = rand(3, 5); this.nextBolt = rand(1.5, 3);
+    this.checkAllReady();
+  },
+
+  zoneAt(x, y) { return this.players.findIndex(p => x >= p.z.x && x < p.z.x + p.z.w && y >= p.z.y && y < p.z.y + p.z.h); },
+  byPointer(id) { return this.players.find(p => p.pointerId === id); },
+  holders() { return this.players.filter(p => p.state === 'hold'); },
+
+  /* ---------------- input ---------------- */
+  down(x, y, id) {
+    if (this.phase !== 'ready' && this.phase !== 'live') return;
+    const i = this.zoneAt(x, y); if (i < 0) return;
+    const p = this.players[i];
+    if (p.pointerId != null) return;
+    if (this.phase === 'live') return;            // out for this round
+    p.pointerId = id; p.holding = true; p.fx = x; p.fy = y;
+    FX.ripple(x, y, 120, 3, 1, hexRgb(p.col).join(','));
+    FX.burst(x, y, 6, 'bubble', { smin: 20, smax: 60, rmin: 1.5, rmax: 4, rise: 30, lmin: .6, lmax: 1.1 });
+    Sfx.blup(); Haptics.play([0, 18], [0, 120]);
+    p.state = 'ready';
+    this.checkAllReady();
+  },
+
+  move(x, y, id) {
+    const p = this.byPointer(id); if (!p) return;
+    const z = p.z;
+    p.fx = clamp(x, z.x + 14, z.x + z.w - 14); p.fy = clamp(y, z.y + 14, z.y + z.h - 14);
+  },
+
+  up(id) {
+    const p = this.byPointer(id); if (!p) return;
+    p.pointerId = null; p.holding = false;
+    FX.ripple(p.fx, p.fy, 60, 2, .6);
+    if (this.phase === 'ready') { p.state = 'wait'; return; }
+    if (this.phase === 'live' && p.state === 'hold') {
+      let close = false;
+      if (this.target === p && this.shark && this.shark.mode === 'attack') {
+        close = this.attack.window - this.attack.t <= .25;
+        this.shark.mode = 'miss';
+        FeedbackManager.attackEnd();
+      }
+      this.bank(p, close);
+    }
+  },
+
+  checkAllReady() {
+    if (this.phase !== 'ready') return;
+    if (this.players.every(p => p.state === 'ready')) this.go();
+  },
+
+  go() {
+    this.phase = 'live';
+    for (const p of this.players) p.state = 'hold';
+    this.nextShadow = this.lv.firstShadow + rand(0, 1.2);
+    Sfx.go(); Haptics.play([0, 40], [0, 200]);
+    for (const p of this.players) this.ztext(p, T('pGo'), '#ffffff', 46, 1);
+  },
+
+  /* ---------------- outcomes ---------------- */
+  bank(p, close) {
+    const bonus = close ? Math.round(p.pot * .5) + 10 : 0;
+    const othersHolding = this.players.some(q => q !== p && q.state === 'hold');
+    p.last = !othersHolding && this.players.some(q => q !== p && q.state === 'banked');
+    const lastBonus = p.last ? Math.round(p.pot * .25) : 0;
+    p.banked = Math.floor(p.pot) + bonus + lastBonus; p.close = close;
+    p.total += p.banked; p.state = 'banked';
+    const hx = p.z.x + p.z.w / 2, hy = p.z.rot ? p.z.y + 40 : p.z.y + p.z.h - 40;
+    FX.burst(p.fx, p.fy, clamp(Math.round(Math.sqrt(p.banked)), 4, 18), 'coin', { smin: 60, smax: 180, rmin: 6, rmax: 9, lmin: .9, lmax: 1.3, tx: hx, ty: hy, drag: 3 });
+    Sfx.bank(p.banked); Haptics.play([0, 20, 60, 30], [0, 120, 0, 170]);
+    if (close) { Sfx.closeCall(); FX.burst(p.fx, p.fy, 20, 'star', { cols: ['#fff6c4', '#ffd34d', '#ffffff'], smin: 100, smax: 260, rmin: 3, rmax: 6, lmin: .6, lmax: 1 }); this.ztext(p, T('closeCall'), '#ffd34d', 34, 1.4); }
+    if (p.last) this.ztext(p, T('pLast'), '#7ff3ff', 26, 1.6);
+    for (const f of p.fish) if (f.state !== 'flee') { f.state = 'leave'; f.lx = f.x + (f.x - p.fx) * 8; f.ly = f.y + (f.y - p.fy) * 8; }
+    this.checkRoundEnd();
+  },
+
+  bite(p) {
+    p.state = 'bitten'; p.lost = Math.floor(p.pot); p.pot = 0;
+    p.holding = false; p.pointerId = null;
+    FeedbackManager.attackEnd();
+    FX.flash = .5; FX.flashCol = '255,255,255'; FX.shake = .6;
+    FX.burst(p.fx, p.fy, 26, 'foam', { smin: 80, smax: 260, rmin: 3, rmax: 8, lmin: .5, lmax: 1, drag: 3 });
+    FX.burst(p.fx, p.fy, 16, 'bubble', { smin: 60, smax: 200, rmin: 2, rmax: 6, rise: 60, lmin: .8, lmax: 1.4 });
+    FX.ripple(p.fx, p.fy, 200, 5, 1.2);
+    Sfx.snap(); Haptics.play([0, 450, 60, 160], [0, 255, 0, 200]);
+    this.ztext(p, T('pBitten'), '#ff5a5a', 44, 1.6);
+    this.checkRoundEnd();
+  },
+
+  checkRoundEnd() {
+    if (this.phase !== 'live' || this.holders().length) return;
+    this.phase = 'roundEnd'; this.phaseT = 2.8;
+    if (this.shadow) { this.shadow = null; FeedbackManager.shadowEnd(); }
+    this.frenzy = 0; FX.goldTo = 0;
+  },
+
+  finish() {
+    this.phase = 'over';
+    Save.d.totalGamesPlayed++; Save.save();
+    Daily.ev('party');
+    Sfx.fanfare(); Haptics.play([0, 40, 60, 40, 60, 120], [0, 150, 0, 180, 0, 255]);
+    UI.showPartyEnd(this.players.slice().sort((a, b) => b.total - a.total));
+  },
+
+  /** Pause = everyone holding banks (same rule as solo: never lose gold to a pause). */
+  releaseAll() { for (const p of this.players) if (p.pointerId != null) this.up(p.pointerId); },
+
+  quit() {
+    this.active = false; this.players = []; this.shark = null; this.shadow = null; this.jellies = [];
+    FX.reset(); Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
+  },
+
+  ztext(p, s, col, size, life) { this.ztexts.push({ p, s, col, size, life, t: 0 }); },
+
+  /* ---------------- shark ---------------- */
+  spawnShadow() {
+    const lv = this.lv, hs = this.holders(); if (!hs.length) return;
+    const greedy = hs.slice().sort((a, b) => b.pot - a.pot)[0];
+    const w = Object.assign({}, lv.weights);
+    const maxHold = Math.max(...hs.map(p => p.holdT));
+    w.shark += maxHold * lv.sharkRamp;
+    let kind = weighted(w);
+    if (maxHold > 20) kind = 'shark';
+    if (lv.fakes && Math.random() < .35) kind = 'fake';
+    const focus = Math.random() < .7 ? greedy : pick(hs);
+    this.shadow = new Shadow(kind, focus.fx, focus.fy, lv); this.shadow.focus = focus;
+    this.beatT = 0;
+    if (kind !== 'fake') FeedbackManager.shadowStart(lv); else Sfx.whoosh(.12);
+    if (kind === 'orca') Sfx.orca();
+    if (lv.storm && kind !== 'fake') this.nextBolt = Math.min(this.nextBolt, rand(.5, 1.1));
+  },
+
+  startAttack(sh) {
+    const hs = this.holders(); if (!hs.length) return;
+    let p = sh.focus && sh.focus.state === 'hold' ? sh.focus : hs.slice().sort((a, b) => b.pot - a.pot)[0];
+    const win = this.lv.attackWindow * clamp(1 - Math.max(0, p.holdT - 4) * .035, .45, 1);
+    this.attack = { t: 0, window: win }; this.target = p;
+    this.shark = { x: sh.x, y: sh.y, sx: sh.x, sy: sh.y, ang: sh.ang, len: sh.size * .85, ph: sh.ph, mode: 'attack', t: 0, alpha: 1, open: 0 };
+    this.shadow = null;
+    if (this.frenzy > 0) { this.frenzy = 0; FX.goldTo = 0; }
+    for (const f of p.fish) f.state = 'flee';
+    FeedbackManager.attackStart(win);
+    FX.redTo = .45; FX.murkTo = .5;
+    this.ztext(p, T('release'), '#ff5a5a', 46, win + .2);
+  },
+
+  updateShark(rdt) {
+    const s = this.shark; if (!s) return;
+    s.ph += rdt * 9;
+    const tg = this.target;
+    if (s.mode === 'attack' || s.mode === 'miss') {
+      const a = this.attack;
+      if (a.t < a.window) a.t += rdt;
+      const p = clamp(a.t / a.window, 0, 1);
+      const want = Math.atan2(tg.fy - s.y, tg.fx - s.x);
+      if (p < .92) s.ang = angLerp(s.ang, want, clamp(rdt * 9, 0, 1));
+      const len = s.len * (1 + p * .3);
+      const ex = tg.fx - Math.cos(s.ang) * len * .46, ey = tg.fy - Math.sin(s.ang) * len * .46;
+      const k = Math.pow(p, 1.9);
+      s.x = lerp(s.sx, ex, k); s.y = lerp(s.sy, ey, k);
+      s.curLen = len; s.open = clamp((p - .55) / .35, 0, 1);
+      if (p >= 1) {
+        if (s.mode === 'attack' && tg.state === 'hold') { this.bite(tg); s.mode = 'bite'; s.t = 0; }
+        else if (s.mode === 'miss' || s.mode === 'attack') { s.mode = 'leave'; s.t = 0; FeedbackManager.sharkMiss(tg.fx, tg.fy); }
+        this.nextShadow = rand(this.lv.shadowGap[0], this.lv.shadowGap[1]) * .8;
+      }
+    } else if (s.mode === 'bite') {
+      s.t += rdt; s.open = Math.max(0, 1 - s.t * 10);
+      if (s.t > .35) { s.mode = 'leave'; s.t = 0; }
+    } else {
+      s.t += rdt; s.open = Math.max(0, s.open - rdt * 6); s.ang += rdt * 1.2;
+      s.x += Math.cos(s.ang) * 160 * rdt; s.y += Math.sin(s.ang) * 160 * rdt;
+      s.alpha = Math.max(0, 1 - s.t / 1.3); s.curLen = (s.curLen || s.len) * (1 - rdt * .25);
+      if (s.alpha <= 0) { this.shark = null; this.target = null; }
+    }
+  },
+
+  /* ---------------- fish per player ---------------- */
+  manageFish(p, rdt, dt, slow) {
+    const lv = this.lv;
+    const active = p.fish.filter(f => f.state !== 'flee' && f.state !== 'leave');
+    const live = this.phase === 'live' && p.state === 'hold';
+    let target = live ? 2 + Math.min(4, Math.floor(p.holdT * .4)) + (this.frenzy > 0 ? 3 : 0) : (p.holding ? 2 : 1);
+    if (this.target === p && this.shark && this.shark.mode === 'attack') target = 0;
+    p.lastSpawn -= rdt;
+    if (active.length < target && p.lastSpawn <= 0) {
+      const z = p.z, e = randi(0, 1);
+      const x = e ? (Math.random() < .5 ? z.x - 30 : z.x + z.w + 30) : rand(z.x, z.x + z.w);
+      const y = e ? rand(z.y, z.y + z.h) : (z.rot ? z.y - 30 : z.y + z.h + 30);
+      const rare = live && p.holdT > 6 && !active.some(f => f.rare) && Math.random() < .12;
+      const f = new Fish(rare ? (p.holdT > 11 ? 'gold' : lv.rare) : pick(lv.fish), x, y, rare);
+      f.len *= .85; f.wx = rand(z.x + 20, z.x + z.w - 20); f.wy = rand(z.y + 20, z.y + z.h - 20);
+      p.fish.push(f); p.lastSpawn = live ? (this.frenzy > 0 ? .2 : .45) : 1.4;
+    }
+    const hunted = this.target === p && this.shark && this.shark.mode === 'attack';
+    const gi = { fx: p.fx, fy: p.fy, holding: p.holding && !hunted, tempo: lv.tempo, timeScale: 1, slow };
+    for (const f of p.fish) {
+      if (f.update(dt, gi) && live) {
+        const v = Math.round(f.sp.val * p.mult * (this.frenzy > 0 ? 2 : 1));
+        p.pot += v;
+        const b = cosmetic('bait', Save.d.equip.bait);
+        FX.burst(p.fx + rand(-8, 8), p.fy + rand(-8, 8), f.rare ? 8 : 3, 'flake', { cols: b.cols, smin: 20, smax: 70, rmin: 2, rmax: 4, lmin: .4, lmax: .8 });
+        if (Math.random() < .5) Sfx.nibble(f.rare ? 1.3 : rand(.85, 1.15));
+        if (f.rare) { Sfx.rare(); this.ztext(p, '+' + v, '#ffd34d', 24, 1); }
+      }
+      // keep wanderers in their own zone
+      if (f.state === 'wander' && (f.wx < p.z.x || f.wx > p.z.x + p.z.w || f.wy < p.z.y || f.wy > p.z.y + p.z.h)) { f.wx = rand(p.z.x + 20, p.z.x + p.z.w - 20); f.wy = rand(p.z.y + 20, p.z.y + p.z.h - 20); }
+    }
+    p.fish = p.fish.filter(f => !f.dead);
+  },
+
+  /* ---------------- main update ---------------- */
+  update(rdt) {
+    this.t += rdt;
+    const lv = this.lv, inAttack = this.shark && this.shark.mode === 'attack';
+    this.timeScale = lerp(this.timeScale, inAttack ? .5 : 1, clamp(rdt * 10, 0, 1));
+    const dt = rdt * this.timeScale;
+    const slow = !!(this.shadow && this.shadow.kind === 'shark');
+
+    if (this.phase === 'live') {
+      for (const p of this.holders()) {
+        p.holdT += rdt; p.multTime += rdt;
+        let lvl = 0;
+        for (let i = 0; i < MULT_TIERS.length; i++) if (p.multTime * lv.tempo >= MULT_TIERS[i].t) lvl = i;
+        if (lvl > p.multLevel) { this.ztext(p, 'x' + MULT_TIERS[lvl].m, ['#fff', '#7ff3ff', '#ffb13c', '#ff6bd1'][lvl], 34, 1); Sfx.multUp(lvl); FX.ripple(p.fx, p.fy, 130, 3, .9, '255,240,170'); }
+        p.multLevel = lvl; p.mult = MULT_TIERS[lvl].m;
+        p.pot += p.mult * rdt * (this.frenzy > 0 ? 2 : 1);
+      }
+      // frenzy
+      if (this.frenzy > 0) { this.frenzy -= rdt; if (this.frenzy <= 0) FX.goldTo = 0; }
+      else if (!this.frenzyDone && !this.shark && !this.shadow && this.holders().some(p => p.holdT > 6) && Math.random() < rdt * .06) this.startFrenzy();
+      // shadows
+      if (!this.shadow && !this.shark) {
+        if (this.frenzy <= 0) this.nextShadow -= rdt;
+        if (this.nextShadow <= 0) this.spawnShadow();
+      } else if (this.shadow) {
+        const sh = this.shadow; sh.update(rdt);
+        if (sh.kind !== 'fake') { this.beatT += rdt; if (this.beatT > (sh.kind === 'shark' ? .62 : 1.05)) { this.beatT = 0; FeedbackManager.shadowBeat(); } }
+        if (sh.kind === 'shark' && sh.p >= sh.turnAt) { FeedbackManager.shadowEnd(); this.startAttack(sh); }
+        else {
+          if (sh.kind === 'dolphin' && !sh.gifted && sh.p > .5) {
+            sh.gifted = true; Sfx.dolphin();
+            for (const p of this.holders()) { const g = Math.round(rand(4, 8) * p.mult); p.pot += g; this.ztext(p, T('dolphinGift', { n: g }), '#bff4ff', 22, 1.4); FX.burst(p.fx, p.fy, 8, 'bubble', { cols: ['#bff4ff'], smin: 30, smax: 100, rmin: 3, rmax: 7, rise: 40, lmin: .8, lmax: 1.3 }); }
+          }
+          if (sh.kind === 'orca' && !sh.gifted && sh.p > .5) { sh.gifted = true; this.startFrenzy(); }
+          if (sh.done) { if (sh.kind !== 'fake') FeedbackManager.shadowEnd(); this.shadow = null; this.nextShadow = rand(lv.shadowGap[0], lv.shadowGap[1]) * (this.n > 2 ? .85 : 1); }
+        }
+      }
+      // jellies
+      if (lv.jelly) {
+        this.nextJelly -= rdt;
+        if (this.nextJelly <= 0) { this.jellies.push(new Jelly()); this.nextJelly = rand(lv.jellyGap[0], lv.jellyGap[1]); }
+        for (const j of this.jellies) for (const p of this.holders()) if (j.hits(p.fx, p.fy)) {
+          j.hitCool = 2; p.multTime = 0; p.multLevel = 0; p.mult = 1;
+          FX.burst(p.fx, p.fy, 8, 'zap', { smin: 40, smax: 120, rmin: 5, rmax: 9, lmin: .25, lmax: .45 });
+          this.ztext(p, T('jellyHit'), '#ff9ad1', 18, 1.4); Sfx.zap(); Haptics.play([0, 25, 30, 25], [0, 200, 0, 200]);
+        }
+      }
+      if (lv.storm) {
+        this.nextBolt -= rdt;
+        if (this.nextBolt <= 0) { this.boltT = .55; FeedbackManager.bolt(); this.nextBolt = rand(2.2, 4.5); }
+      }
+    } else if (this.phase === 'roundEnd') {
+      this.phaseT -= rdt;
+      if (this.phaseT <= 0) { if (this.round >= this.rounds) this.finish(); else this.nextRound(); }
+    }
+
+    for (const p of this.players) { p.press = lerp(p.press, p.holding ? 1 : 0, clamp(rdt * 14, 0, 1)); this.manageFish(p, rdt, dt, slow); }
+    this.updateShark(rdt);
+    for (const j of this.jellies) j.update(dt);
+    this.jellies = this.jellies.filter(j => !j.done);
+    if (lv.storm) { if (Math.random() < .8) FX.ripple(rand(0, W), rand(0, H), rand(10, 26), 1, rand(.4, .7), '220,235,245'); this.boltT = Math.max(0, this.boltT - rdt); }
+    for (const z of this.ztexts) z.t += rdt;
+    this.ztexts = this.ztexts.filter(z => z.t < z.life);
+    FX.update(dt);
+  },
+
+  startFrenzy() {
+    if (this.phase !== 'live' || !this.holders().length) return;
+    this.frenzy = 4.2; this.frenzyDone = true; FX.goldTo = 1;
+    Sfx.frenzy(); Haptics.play([0, 25, 40, 25, 40, 60], [0, 140, 0, 180, 0, 255]);
+    for (const p of this.holders()) this.ztext(p, T('frenzy'), '#ffd34d', 28, 2);
+  },
+
+  /* ---------------- rendering ---------------- */
+  draw() {
+    const t = this.t, lv = this.lv;
+    ctx.save();
+    if (FX.shake > 0) ctx.translate(rand(-1, 1) * FX.shake * 12, rand(-1, 1) * FX.shake * 12);
+    Scene.drawFloor(t);
+    const h0 = this.players.find(p => p.holding);
+    Scene.drawPlants(t, h0 ? h0.fx : 0, h0 ? h0.fy : 0, !!h0);
+    if (this.shadow) this.shadow.draw(ctx, lv.storm ? 1 + this.boltT * 9 : 1);
+    if (this.shark && this.shark.mode === 'attack') {
+      const p = this.attack.t / this.attack.window;
+      drawSil(ctx, 'shark', this.shark.x, this.shark.y, this.shark.ang, this.shark.curLen || this.shark.len, this.shark.ph, lv.shadowAlpha * (1 - clamp(p * 1.6, 0, 1)) + .1 * (1 - p));
+    }
+    Scene.drawWaterColumn(t);
+    for (const p of this.players) for (const f of p.fish) f.drawShadow(ctx);
+    for (const p of this.players) for (const f of p.fish) f.draw(ctx);
+    if (this.shark) {
+      const s = this.shark;
+      let a = s.alpha;
+      if (s.mode === 'attack' || s.mode === 'miss') a = clamp((this.attack.t / this.attack.window - .15) / .45, 0, 1);
+      drawShark(ctx, s.x, s.y, s.ang, s.curLen || s.len, s.ph, s.open || 0, a);
+    }
+    for (const j of this.jellies) j.draw(ctx, t);
+    if (lv.storm) Game.drawStorm.call(this, t);
+    if (lv.night) this.drawNight(t);
+    Scene.drawMotes(1 / 60, t);
+    for (const p of this.players) if (p.press > .02) {
+      const look = { skin: p.col, edge: shade(p.col, -.45), print: shade(p.col, -.25) };
+      drawFingertip(ctx, p.fx, p.fy, look, t, .7 + .3 * p.press);
+    }
+    FX.drawRipples(ctx);
+    FX.drawParts(ctx);
+    Scene.drawSurface(t);
+    ctx.restore();
+    FX.drawOverlays(ctx, t);
+    this.drawZones(t);
+  },
+
+  drawNight(t) {
+    const sc = .5;
+    if (!this.nightC || this.nightC.width !== Math.round(W * sc)) this.nightC = makeCanvas(W * sc, H * sc);
+    const c = this.nightC, g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = 'rgba(0,4,14,0.84)'; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-out';
+    for (const p of this.players) {
+      const r = p.press > .02 ? 130 : 70, k = p.press > .02 ? p.press : .5;
+      const gr = g.createRadialGradient(p.fx * sc, p.fy * sc, 0, p.fx * sc, p.fy * sc, r * sc);
+      gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(.55, `rgba(0,0,0,${k * .8})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+    }
+    ctx.drawImage(c, 0, 0, W, H);
+  },
+
+  /** Zone frames, per-player HUD and texts, each rotated to face its player. */
+  drawZones(t) {
+    const F = "'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif";
+    const txt = (s, x, y, size, col, stroke = 5) => {
+      ctx.font = `900 ${size}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round'; ctx.lineWidth = stroke; ctx.strokeStyle = 'rgba(4,30,48,.85)'; ctx.strokeText(s, x, y);
+      ctx.fillStyle = col; ctx.fillText(s, x, y);
+    };
+    // dividers
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+    if (this.n >= 3) { ctx.moveTo(W / 2, H / 2); ctx.lineTo(W / 2, H); }
+    if (this.n === 4) { ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H / 2); }
+    ctx.stroke(); ctx.restore();
+
+    for (const p of this.players) {
+      const z = p.z, w = z.w, h = z.h;
+      // target glow
+      if (this.target === p && this.shark && this.shark.mode === 'attack') {
+        const pulse = .55 + .45 * Math.sin(t * 22);
+        ctx.save(); ctx.strokeStyle = `rgba(255,40,60,${.85 * pulse})`; ctx.lineWidth = 10; ctx.strokeRect(z.x + 5, z.y + 5, w - 10, h - 10); ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(z.x + w / 2, z.y + h / 2); ctx.rotate(z.rot);
+      const by = h / 2;                         // local bottom edge = player's side
+      // colour strip on the player's edge
+      ctx.fillStyle = hexA(p.col, .85); ctx.fillRect(-w / 2, by - 6, w, 6);
+      // HUD chip
+      const label = T('player', { n: p.i + 1 });
+      ctx.fillStyle = 'rgba(4,30,48,.7)'; roundRect(ctx, -w / 2 + 8, by - 58, Math.min(w - 16, 230), 46, 14); ctx.fill();
+      ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(-w / 2 + 30, by - 35, 13, 0, 7); ctx.fill();
+      txt(String(p.i + 1), -w / 2 + 30, by - 35, 16, '#06243a', 0);
+      ctx.textAlign = 'left';
+      ctx.font = `900 13px ${F}`; ctx.fillStyle = '#9fe8f2'; ctx.fillText(T('pTotal').toUpperCase(), -w / 2 + 50, by - 45);
+      ctx.font = `900 20px ${F}`; ctx.fillStyle = '#ffd34d'; ctx.fillText(fmt(p.total), -w / 2 + 50, by - 25);
+      if (this.phase === 'live' && p.state === 'hold') {
+        txt(fmt(p.pot), 0, by - 110, 40, '#ffd34d');
+        const mcol = ['#2b6f8a', '#2fa59b', '#e8873c', '#ff4d8d'][p.multLevel];
+        ctx.fillStyle = mcol; roundRect(ctx, -30, by - 82, 60, 26, 12); ctx.fill();
+        txt('x' + p.mult, 0, by - 69, 18, '#fff', 3);
+      }
+      // round label
+      txt(T('pRound', { n: this.round, m: this.rounds }), w / 2 - 70, by - 35, 15, '#bff4ff', 4);
+      // phase messages
+      if (this.phase === 'ready') {
+        if (p.state === 'wait') {
+          const k = (t % 1.4) / 1.4;
+          ctx.strokeStyle = hexA(p.col, .9 * (1 - k)); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -10, 30 + k * 50, 0, 7); ctx.stroke();
+          ctx.fillStyle = hexA(p.col, .9); ctx.beginPath(); ctx.arc(0, -10, 16, 0, 7); ctx.fill();
+          txt(T('pReady'), 0, 60, 22, '#fff');
+        } else txt('✓ ' + T('pWaiting'), 0, -h / 2 + 40, 15, '#bff4ff', 4);
+      } else if (p.state === 'banked') {
+        txt('+' + fmt(p.banked), 0, -20, 40, '#ffd34d');
+        txt(T('pBanked'), 0, 20, 18, '#bff4ff', 4);
+      } else if (p.state === 'bitten') {
+        txt('-' + fmt(p.lost), 0, -20, 34, '#9aa9b0');
+        txt(T('pBitten'), 0, 18, 20, '#ff5a5a', 4);
+      }
+      if (this.phase === 'roundEnd') txt(T('pRoundOver'), 0, -h / 2 + 40, 18, '#fff', 4);
+      // floating texts for this player
+      for (const zt of this.ztexts) if (zt.p === p) {
+        const k = zt.t / zt.life, sc = k < .15 ? easeOut(k / .15) * 1.1 : 1.1 - Math.min(.1, k - .15);
+        ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.translate(0, -h * .18 - k * 30); ctx.scale(sc, sc);
+        txt(zt.s, 0, 0, zt.size, zt.col); ctx.restore();
+      }
+      ctx.restore();
+    }
+  },
+};
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+resizeHooks.push(() => { if (Party.active) Party.layout(); });
 
 /* ============================================================
  * UI - DOM screens, HUD, shop, i18n, boot
@@ -2387,7 +3771,7 @@ function frame(now) {
 const UI = {
   cardOpen: false, shopTab: 'bait', pickLv: 0, toastT: null,
 
-  show(id) { ['menu', 'how', 'pause', 'settings', 'shop', 'won', 'bitten'].forEach(s => $(s).classList.toggle('hidden', s !== id)); },
+  show(id) { ['menu', 'how', 'pause', 'settings', 'shop', 'won', 'bitten', 'chal', 'partySetup', 'partyEnd'].forEach(s => $(s).classList.toggle('hidden', s !== id)); },
   hideAll() { this.show(null); },
   hud(on) { $('hud').classList.toggle('hidden', !on); },
 
@@ -2433,7 +3817,9 @@ const UI = {
     $('bPlay').disabled = locked;
     $('lvDots').innerHTML = LEVELS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     $('mBest').textContent = fmt(Save.d.best); $('mCoins').textContent = fmt(Save.d.coins);
+    this.updateBadge();
   },
+  updateBadge() { const el = $('chDot'); if (el) el.classList.toggle('hidden', !Daily.claimable()); },
   pick(d) {
     this.pickLv = clamp(this.pickLv + d, 0, LEVELS.length - 1);
     Scene.setLevel(this.pickLv); Game.fish = [];
@@ -2441,6 +3827,9 @@ const UI = {
   },
 
   toMenu() {
+    if (Party.active) Party.quit();
+    $('partyHud').classList.add('hidden');
+    Game.cfg = null; Game.stage = null; Scene.setLevel(this.pickLv);
     Game.mode = 'menu'; Game.holding = false; Game.shark = null; Game.shadow = null; Game.jellies = []; Game.eels = [];
     FX.reset(); Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
     this.cardOpen = false; this.hud(false); this.show('menu'); this.renderMenu();
@@ -2450,17 +3839,109 @@ const UI = {
   play() {
     if (this.pickLv > Save.d.unlocked) return;
     Sfx.ensure(); Sfx.click();
-    if (!Save.d.howSeen) { this.showHow(true); return; }
+    if (!Save.d.howSeen) { this.howThen = () => this.play(); this.showHow(true); return; }
     Save.d.level = this.pickLv; Save.save();
     Scene.setLevel(this.pickLv);
+    Game.setup(this.pickLv, null);
     this.hideAll(); this.cardOpen = false;
     AdManager.banner(false);
     Game.mode = 'play'; Game.newRound();
     $('lvTag').textContent = T('lv' + this.pickLv + 'name');
   },
 
+  /** Start one challenge stage. */
+  playStage(i) {
+    if (!this.stageOpen(i)) return;
+    Sfx.ensure(); Sfx.click();
+    if (!Save.d.howSeen) { this.howThen = () => this.playStage(i); this.showHow(true); return; }
+    const st = STAGES[i];
+    Scene.setLevel(st.base); Game.fish = [];
+    Game.setup(st.base, i);
+    this.hideAll(); this.cardOpen = false;
+    AdManager.banner(false);
+    Game.mode = 'play'; Game.newRound();
+    $('lvTag').textContent = '★ ' + T('c_' + st.id);
+    this.toast(T('c_' + st.id + '_d'));
+  },
+  stageOpen(i) { return i === 0 || (Save.d.stars[i - 1] || 0) > 0; },
+  starStr(n, big) { let h = ''; for (let k = 0; k < 3; k++) h += k < n ? '★' : '<span class="off">★</span>'; return h; },
+
+  /* ---------------- challenges screen ---------------- */
+  chTab: 'daily',
+  openChal(tab) { Sfx.click(); if (tab) this.chTab = tab; this.show('chal'); this.renderChal(); },
+  renderChal() {
+    document.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === this.chTab));
+    const list = $('chList'); list.innerHTML = '';
+    if (this.chTab === 'daily') {
+      const d = Daily.ensure();
+      d.tasks.forEach((t, i) => {
+        const row = document.createElement('div'); row.className = 'task';
+        const pc = Math.round(t.prog / t.goal * 100);
+        row.innerHTML = `<div class="tx">${Daily.text(t)}<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(t.prog)} / ${fmt(t.goal)}</small></div>`;
+        const b = document.createElement('button');
+        if (t.claimed) { b.textContent = '✓ ' + T('claimed'); b.className = 'done'; b.disabled = true; }
+        else { b.innerHTML = `<i class="coin"></i>${Daily.reward(t)}`; b.disabled = t.prog < t.goal; if (!b.disabled) b.textContent = T('claim') + ' ' + Daily.reward(t); }
+        b.onclick = () => { const n = Daily.claim(i); if (n) { Sfx.bank(n); Haptics.play([0, 30], [0, 160]); this.toast('+' + n); this.renderChal(); this.renderMenu(); } };
+        row.appendChild(b); list.appendChild(row);
+      });
+      const bonus = document.createElement('div'); bonus.className = 'bonusRow';
+      bonus.innerHTML = `<i style="font-style:normal;font-size:26px">🎁</i><span>${T('allDaily', { n: DAILY_BONUS })}</span>`;
+      const bb = document.createElement('button'); bb.className = 'task'; bb.style.cssText = 'min-width:84px;padding:8px;border-radius:14px;border:2px solid #0b4a66;font-weight:900;background:var(--gold);color:var(--ink)';
+      if (d.bonus) { bb.textContent = '✓'; bb.disabled = true; } else { bb.textContent = T('claim'); bb.disabled = !Daily.allDone(); if (bb.disabled) bb.style.opacity = '.45'; }
+      bb.onclick = () => { const n = Daily.claimBonus(); if (n) { Sfx.fanfare(); this.toast('🎁 +' + n); this.renderChal(); this.renderMenu(); } };
+      bonus.appendChild(bb); list.appendChild(bonus);
+      const nd = document.createElement('p'); nd.style.cssText = 'text-align:center;font-size:13px;opacity:.7'; nd.textContent = T('newDay', { h: Daily.hoursLeft() }); list.appendChild(nd);
+    } else {
+      STAGES.forEach((st, i) => {
+        const open = this.stageOpen(i), stars = Save.d.stars[i] || 0;
+        const row = document.createElement('div'); row.className = 'task stage' + (open ? '' : ' locked');
+        row.innerHTML = `<div class="num">${i + 1}</div><div class="tx">${T('c_' + st.id)} <span class="stars">${this.starStr(stars)}</span><br><small>${open ? T('c_' + st.id + '_d') : '🔒 ' + T('stageLocked')}</small><br><small style="color:#8a6a00">${T('lv' + st.base + 'name')} · ★${st.stars[0]} ★★${st.stars[1]} ★★★${st.stars[2]}</small></div>`;
+        const b = document.createElement('button'); b.textContent = open ? '▶' : '🔒'; b.disabled = !open;
+        b.onclick = () => this.playStage(i);
+        row.appendChild(b); list.appendChild(row);
+      });
+    }
+  },
+
+  /* ---------------- party ---------------- */
+  openParty() {
+    Sfx.click(); this.show('partySetup');
+    Save.d.partyLv = clamp(Save.d.partyLv || 0, 0, Save.d.unlocked);
+    this.renderParty();
+  },
+  renderParty() {
+    const d = Save.d;
+    document.querySelectorAll('#ptPlayers button').forEach(b => b.classList.toggle('on', +b.dataset.v === d.partyPlayers));
+    document.querySelectorAll('#ptRounds button').forEach(b => b.classList.toggle('on', +b.dataset.v === d.partyRounds));
+    $('ptWorldName').textContent = T('lv' + d.partyLv + 'name');
+    $('ptPrev').disabled = d.partyLv <= 0; $('ptNext').disabled = d.partyLv >= d.unlocked;
+  },
+  startParty() {
+    Sfx.ensure(); Sfx.click(); Save.save();
+    this.hideAll(); this.cardOpen = false; this.hud(false);
+    AdManager.banner(false);
+    $('partyHud').classList.remove('hidden');
+    Party.start(Save.d.partyPlayers, Save.d.partyRounds, Save.d.partyLv);
+  },
+  showPartyEnd(rank) {
+    this.cardOpen = true; AdManager.banner(true);
+    $('partyHud').classList.add('hidden');
+    const top = rank[0], tie = rank.length > 1 && rank[1].total === top.total;
+    $('peTitle').textContent = tie ? T('pDraw') : T('pWins', { p: T('player', { n: top.i + 1 }) });
+    $('peTitle').style.color = tie ? '#0c7f99' : shade(top.col, -.2);
+    $('peList').innerHTML = rank.map((p, k) => `<div class="prow"><b>${k === 0 && !tie ? '👑' : (k + 1) + '.'}</b><i style="background:${p.col}"></i><span>${T('player', { n: p.i + 1 })}</span><b><i class="coin" style="width:16px;height:16px;border:none"></i>${fmt(p.total)}</b></div>`).join('');
+    this.show('partyEnd');
+  },
+  leaveParty(next) {
+    this.cardOpen = false; this.hideAll(); AdManager.banner(false);
+    AdManager.roundEnd(Save.d.totalGamesPlayed, () => {
+      if (next === 'menu') this.toMenu();
+      else this.startParty();
+    });
+  },
+
   showHow(thenPlay) {
-    this.howThenPlay = thenPlay; this.show('how');
+    this.howThenPlay = thenPlay; if (!thenPlay) this.howThen = null; this.show('how');
     document.querySelectorAll('[data-sil]').forEach(c => {
       c.width = 160; c.height = 92; const g = c.getContext('2d');
       g.clearRect(0, 0, 160, 92); g.fillStyle = 'rgba(0,0,0,.0)';
@@ -2489,6 +3970,13 @@ const UI = {
     $('wAmount').textContent = fmt(Game.banked);
     $('wClose').classList.toggle('hidden', !Game.closeCall);
     $('wBest').classList.toggle('hidden', !Game.newBest);
+    const stg = Game.stage != null;
+    $('wStars').classList.toggle('hidden', !stg);
+    if (stg) { $('wStars').innerHTML = this.starStr(Game.stageStars); for (let k = 0; k < Game.stageStars; k++) setTimeout(() => Sfx.star(k), 250 + k * 220); }
+    $('wStarCoins').classList.toggle('hidden', !(stg && Game.newStarCoins > 0));
+    if (stg && Game.newStarCoins > 0) $('wStarCoins').textContent = T('newStars', { n: Game.newStarCoins });
+    $('wStreak').classList.toggle('hidden', !(Game.streakPct > 0));
+    if (Game.streakPct > 0) $('wStreak').textContent = T('streak', { n: Save.d.streak, p: Game.streakPct });
     $('wTime').textContent = Game.holdTime.toFixed(1) + 's';
     $('wMult').textContent = 'x' + Game.maxMult;
     $('wDouble').disabled = Game.banked < 5;
@@ -2499,6 +3987,8 @@ const UI = {
     this.cardOpen = true; AdManager.banner(true);
     $('bLost').textContent = fmt(Game.lost);
     $('bRevive').classList.toggle('hidden', Game.reviveUsed || Game.lost < 1);
+    $('bStars').classList.toggle('hidden', Game.stage == null);
+    if (Game.stage != null) $('bStars').innerHTML = this.starStr(0);
     this.show('bitten');
   },
   /** Leave an end card: count the round (bitten), maybe show interstitial, then go on. */
@@ -2597,7 +4087,20 @@ bind('mSet', () => { Sfx.click(); $('sPrivacy').classList.toggle('hidden', !AdMa
 bind('sBack', () => { Sfx.click(); UI.show('menu'); });
 bind('sPrivacy', () => AdManager.showPrivacy());
 bind('mHow', () => { Sfx.click(); UI.showHow(false); });
-bind('howOk', () => { Save.d.howSeen = true; Save.save(); if (UI.howThenPlay) UI.play(); else UI.show('menu'); });
+bind('howOk', () => { Save.d.howSeen = true; Save.save(); if (UI.howThenPlay && UI.howThen) UI.howThen(); else UI.show('menu'); });
+bind('bChal', () => UI.openChal());
+bind('chBack', () => { Sfx.click(); UI.show('menu'); UI.renderMenu(); });
+document.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { UI.chTab = b.dataset.ctab; Sfx.click(); UI.renderChal(); }));
+bind('bParty', () => UI.openParty());
+bind('ptBack', () => { Sfx.click(); UI.show('menu'); UI.renderMenu(); });
+bind('ptStart', () => UI.startParty());
+bind('ptPrev', () => { Save.d.partyLv = Math.max(0, Save.d.partyLv - 1); Sfx.click(); UI.renderParty(); });
+bind('ptNext', () => { Save.d.partyLv = Math.min(Save.d.unlocked, Save.d.partyLv + 1); Sfx.click(); UI.renderParty(); });
+document.querySelectorAll('#ptPlayers button').forEach(b => b.addEventListener('click', () => { Save.d.partyPlayers = +b.dataset.v; Sfx.click(); UI.renderParty(); }));
+document.querySelectorAll('#ptRounds button').forEach(b => b.addEventListener('click', () => { Save.d.partyRounds = +b.dataset.v; Sfx.click(); UI.renderParty(); }));
+bind('peAgain', () => UI.leaveParty('again'));
+bind('peMenu', () => UI.leaveParty('menu'));
+bind('bPPause', () => pauseGame());
 bind('mMute', () => UI.toggle('mute'));
 document.querySelectorAll('[data-tog]').forEach(b => b.addEventListener('click', () => UI.toggle(b.dataset.tog)));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { UI.shopTab = b.dataset.tab; Sfx.click(); UI.renderShop(); }));
@@ -2605,7 +4108,10 @@ $('mLang').addEventListener('change', e => UI.setLang(e.target.value));
 $('sLang').addEventListener('change', e => UI.setLang(e.target.value));
 
 bind('bPause', () => pauseGame());
-bind('pResume', () => { Sfx.click(); Game.mode = 'play'; UI.hideAll(); });
+bind('pResume', () => {
+  Sfx.click(); UI.hideAll();
+  if (Party.active) { Game.mode = 'party'; $('partyHud').classList.remove('hidden'); } else Game.mode = 'play';
+});
 bind('pMenu', () => { Sfx.click(); UI.toMenu(); });
 
 bind('wDouble', () => {
@@ -2631,6 +4137,12 @@ bind('bAgain', () => UI.leaveCard('again'));
 bind('bMenu', () => UI.leaveCard('menu'));
 
 function pauseGame() {
+  if (Game.mode === 'party' && !UI.cardOpen) {
+    Party.releaseAll();                          // everyone holding banks
+    Game.mode = 'pause'; Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
+    $('partyHud').classList.add('hidden');
+    UI.show('pause'); return;
+  }
   if (Game.mode !== 'play' || UI.cardOpen) return;
   if (Game.holding) Game.up(Game.pointerId);     // lifting counts - never lose gold to a pause
   Game.mode = 'pause'; Sfx.humStop(); Sfx.drumsStop(); Haptics.stop();
@@ -2639,8 +4151,9 @@ function pauseGame() {
 
 /* Android back button: close overlays first; returns true if handled. */
 window.__back = () => {
-  if (!$('shop').classList.contains('hidden') || !$('settings').classList.contains('hidden') || !$('how').classList.contains('hidden')) { UI.show('menu'); UI.renderMenu(); return true; }
-  if (Game.mode === 'play' && !UI.cardOpen) { pauseGame(); return true; }
+  if (['shop', 'settings', 'how', 'chal', 'partySetup'].some(id => !$(id).classList.contains('hidden'))) { UI.show('menu'); UI.renderMenu(); return true; }
+  if (Party.active && UI.cardOpen) { UI.leaveParty('menu'); return true; }
+  if ((Game.mode === 'play' || Game.mode === 'party') && !UI.cardOpen) { pauseGame(); return true; }
   if (Game.mode === 'pause') { UI.toMenu(); return true; }
   if (UI.cardOpen) { UI.leaveCard('menu'); return true; }
   return false;
@@ -2660,6 +4173,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
   // debug/store-shot hooks: #play, #lv=2
   const h = location.hash;
   const m = h.match(/lv=(\d)/); if (m) { Save.d.unlocked = Math.max(Save.d.unlocked, +m[1]); UI.pickLv = +m[1]; Scene.setLevel(UI.pickLv); UI.renderMenu(); }
+  const ms = h.match(/stage=(\d+)/); if (ms) { Save.d.howSeen = true; for (let k = 0; k < +ms[1]; k++) Save.d.stars[k] = Math.max(1, Save.d.stars[k]); UI.playStage(+ms[1]); }
+  const mp = h.match(/party=(\d)/); if (mp) { Save.d.partyPlayers = +mp[1]; UI.startParty(); }
   requestAnimationFrame(frame);
 })();
 

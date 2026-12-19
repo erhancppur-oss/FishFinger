@@ -114,6 +114,47 @@
   .item button.using { background: #fff; color: #0c7f99; }
   .item button.poor { opacity: .5; }
 
+  /* menu mode buttons */
+  .modeRow { display: flex; gap: 10px; }
+  .modeRow .btn { flex: 1; font-size: 17px; padding: 11px 6px; position: relative; }
+  .btn.violet { background: linear-gradient(180deg, #b48cff, #7a4fe0); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn.pink { background: linear-gradient(180deg, #ff8ac8, #e0508f); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .dot { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; animation: pulse 1s infinite; }
+
+  /* challenges */
+  #chCard { max-height: 100%; display: flex; flex-direction: column; }
+  #chList { overflow-y: auto; flex: 1; min-height: 120px; touch-action: pan-y; text-align: left; }
+  .task { padding: 9px 4px; border-bottom: 2px dashed rgba(6,36,58,.13); display: flex; align-items: center; gap: 10px; }
+  .task .tx { flex: 1; font-weight: 800; font-size: 15px; }
+  .task .bar { height: 8px; border-radius: 5px; background: rgba(6,36,58,.15); margin-top: 5px; overflow: hidden; }
+  .task .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3fe0b0, #ffc93c); }
+  .task small { font-size: 12px; font-weight: 800; color: #0c7f99; }
+  .task button { min-width: 84px; padding: 8px; border-radius: 14px; border: 2px solid #0b4a66; font-weight: 900; font-size: 14px; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 #0b4a66; }
+  .task button[disabled] { opacity: .45; }
+  .task button.done { background: #fff; color: #0c7f99; }
+  .stage .num { width: 34px; height: 34px; border-radius: 50%; background: #0c7f99; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stage.locked { opacity: .5; }
+  .task.stage button { min-width: 52px; }
+  .stars { color: #e8a400; font-size: 16px; letter-spacing: 1px; }
+  .stars .off { color: rgba(6,36,58,.2); }
+  .bonusRow { margin: 8px 0 2px; padding: 8px; border-radius: 14px; background: #fff3c4; font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .bonusRow span { flex: 1; text-align: left; }
+  .wStars { font-size: 34px; letter-spacing: 4px; color: #e8a400; text-shadow: 0 2px 0 #fff; }
+  .wStars .off { color: rgba(6,36,58,.18); }
+
+  /* party */
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 14px; border: 2px solid #0b4a66; background: #fff; font-weight: 900; font-size: 16px; color: var(--ink); }
+  .seg button.on { background: var(--gold); }
+  .plabel { text-align: left; font-weight: 900; font-size: 14px; margin: 10px 0 5px; color: #0c7f99; text-transform: uppercase; letter-spacing: .5px; }
+  #ptWorld { display: flex; align-items: center; gap: 8px; }
+  #ptWorld button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #0b4a66; background: #fff; font-weight: 900; font-size: 20px; color: var(--ink); flex-shrink: 0; }
+  #ptWorld b { flex: 1; font-size: 17px; }
+  #peList .prow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; font-weight: 900; font-size: 18px; border-bottom: 2px dashed rgba(6,36,58,.13); }
+  #peList .prow i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; border: 2px solid #0b4a66; }
+  #peList .prow span { flex: 1; text-align: left; }
+  #partyHud { position: fixed; left: calc(8px + var(--sal)); top: 50%; transform: translateY(-50%); }
+
   #toast { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); background: rgba(4,30,48,.9); border: 2px solid var(--foam); padding: 10px 18px; border-radius: 16px; font-weight: 900; font-size: 17px; pointer-events: none; transition: opacity .3s; opacity: 0; z-index: 50; text-align: center; max-width: 86%; }
   #toast.show { opacity: 1; }
 </style>
@@ -143,6 +184,10 @@
     <div id="lvlPick"><button id="lvPrev">‹</button><div id="lvCard"><b id="lvName"></b><small id="lvDesc"></small></div><button id="lvNext">›</button></div>
     <div id="lvDots"></div>
     <button class="btn aqua" id="bPlay" data-t="play"></button>
+    <div class="modeRow">
+      <button class="btn violet" id="bChal"><span data-t="challenges"></span><i class="dot hidden" id="chDot"></i></button>
+      <button class="btn pink" id="bParty" data-t="party"></button>
+    </div>
     <button class="btn" id="bShop" data-t="shop"></button>
     <div id="menuStats"><span>🏆 <b id="mBest">0</b></span><span><i class="coin"></i><b id="mCoins">0</b></span></div>
   </div>
@@ -162,7 +207,7 @@
       <div><canvas data-sil="dolphin"></canvas><span data-t="dolphin"></span></div>
       <div class="shark"><canvas data-sil="shark"></canvas><span data-t="shark"></span></div>
     </div>
-    <div class="steps"><div class="st"><i>⚡</i><span data-t="how4"></span></div></div>
+    <div class="steps"><div class="st"><i>⚡</i><span data-t="how4"></span></div><div class="st"><i>💎</i><span data-t="how5"></span></div></div>
     <button class="btn aqua" id="howOk" data-t="gotIt"></button>
   </div>
 </div>
@@ -208,7 +253,10 @@
     <h2 data-t="banked"></h2>
     <div id="wClose" class="badge hidden" data-t="closeCall"></div>
     <div class="bigscore"><i class="coin" style="width:30px;height:30px;vertical-align:-3px"></i><span id="wAmount">0</span></div>
+    <div id="wStars" class="wStars hidden"></div>
+    <div id="wStarCoins" class="newbest hidden"></div>
     <div id="wBest" class="newbest hidden" data-t="newBest"></div>
+    <div id="wStreak" class="newbest hidden"></div>
     <div class="kv"><span data-t="held"></span><b id="wTime">0s</b></div>
     <div class="kv"><span data-t="maxMult"></span><b id="wMult">x1</b></div>
     <button class="btn mint" id="wDouble"><span data-t="doubleAd"></span><small data-t="watchAd"></small></button>
@@ -223,11 +271,49 @@
     <h2 class="bad" data-t="bittenTitle"></h2>
     <p data-t="bittenText"></p>
     <div class="bigscore lost"><span id="bLost">0</span></div>
+    <div id="bStars" class="wStars hidden"></div>
     <button class="btn mint" id="bRevive"><span data-t="revive"></span><small data-t="watchAd"></small></button>
     <button class="btn aqua" id="bAgain" data-t="again"></button>
     <button class="btn white" id="bMenu" data-t="menu"></button>
   </div>
 </div>
+
+<!-- challenges: daily tasks + stages -->
+<div id="chal" class="screen hidden">
+  <div class="card" id="chCard">
+    <h2 data-t="challenges"></h2>
+    <div class="tabs"><button data-ctab="daily" class="on" data-t="daily"></button><button data-ctab="stages" data-t="stages"></button></div>
+    <div id="chList"></div>
+    <button class="btn" id="chBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- party setup -->
+<div id="partySetup" class="screen hidden">
+  <div class="card">
+    <h2 data-t="partyTitle"></h2>
+    <p style="font-size:14px" data-t="partyDesc"></p>
+    <div class="plabel" data-t="players"></div>
+    <div class="seg" id="ptPlayers"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+    <div class="plabel" data-t="rounds"></div>
+    <div class="seg" id="ptRounds"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
+    <div class="plabel" data-t="world"></div>
+    <div id="ptWorld"><button id="ptPrev">‹</button><b id="ptWorldName"></b><button id="ptNext">›</button></div>
+    <button class="btn pink" id="ptStart" data-t="start"></button>
+    <button class="btn white" id="ptBack" data-t="back"></button>
+  </div>
+</div>
+
+<!-- party results -->
+<div id="partyEnd" class="screen hidden">
+  <div class="card">
+    <h2 id="peTitle"></h2>
+    <div id="peList"></div>
+    <button class="btn pink" id="peAgain" data-t="rematch"></button>
+    <button class="btn white" id="peMenu" data-t="menu"></button>
+  </div>
+</div>
+<div id="partyHud" class="hidden"><button class="iconbtn" id="bPPause">II</button></div>
 
 <div id="toast"></div>
 

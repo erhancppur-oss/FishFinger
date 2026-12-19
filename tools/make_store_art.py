@@ -12,10 +12,12 @@ BOLD = 'C:/Windows/Fonts/arialbd.ttf'
 
 SHOTS = [
     ('01_feed', 'HOLD TO FEED!', 'Fish swarm your finger, gold piles up'),
+    ('07_party', '2-4 PLAYER PARTY', 'One phone. Who lifts first?'),
     ('02_shadow', 'READ THE SHADOWS', 'Ray, dolphin... or the shark?'),
     ('03_attack', 'LET GO!', 'Lift your finger before it bites'),
+    ('08_abyss', '8 WORLDS', 'Anglerfish, ink, orcas, storms'),
     ('04_close', 'CLOSE CALL BONUS', 'Wait for the last moment if you dare'),
-    ('05_night', 'NIGHT OCEAN', 'Only your fingertip is lit'),
+    ('05_night', '12 CHALLENGES', 'Plus fresh daily tasks'),
     ('06_neon', 'NEON TRAPS', 'Dodge the electric eel'),
 ]
 
@@ -70,7 +72,7 @@ def screenshots():
         dr = ImageDraw.Draw(bg)
         outlined(dr, (W / 2, 120), title, font(IMPACT, 104 if len(title) < 16 else 84), (255, 201, 60), sw=9)
         outlined(dr, (W / 2, 232), sub, font(BOLD, 50), (255, 255, 255), sw=6)
-        shot = Image.open(os.path.join(RAW, name + '.png')).convert('RGB')
+        shot = Image.open(os.path.join(RAW, name + '.png')).convert('RGB').resize((1080, 1920), Image.LANCZOS)
         p = phone(shot, H - 330)
         sh = Image.new('RGBA', bg.size)
         sh.paste((0, 0, 0, 120), (int((W - p.width) / 2) + 12, 312, int((W - p.width) / 2) + p.width + 12, 312 + p.height))

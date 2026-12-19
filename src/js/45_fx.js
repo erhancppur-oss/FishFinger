@@ -6,6 +6,7 @@ const FX = {
   darken: 0, darkenTo: 0,       // shadow passing: screen dims
   red: 0, redTo: 0,             // attack: red edge glow
   murk: 0, murkTo: 0,           // attack: water turns turbid
+  gold: 0, goldTo: 0,           // feeding frenzy: golden edge glow
   flash: 0, flashCol: '255,255,255',
   shake: 0,
 
@@ -49,7 +50,7 @@ const FX = {
     this.cracks = { x, y, lines, rings, t: 0 };
   },
 
-  reset() { this.ripples = []; this.parts = []; this.texts = []; this.cracks = null; this.darken = this.darkenTo = this.red = this.redTo = this.murk = this.murkTo = this.flash = this.shake = 0; },
+  reset() { this.ripples = []; this.parts = []; this.texts = []; this.cracks = null; this.gold = this.goldTo = this.darken = this.darkenTo = this.red = this.redTo = this.murk = this.murkTo = this.flash = this.shake = 0; },
 
   update(dt) {
     for (const r of this.ripples) r.t += dt;
@@ -73,6 +74,7 @@ const FX = {
     this.darken = ap(this.darken, this.darkenTo, 2.5);
     this.red = ap(this.red, this.redTo, 8);
     this.murk = ap(this.murk, this.murkTo, 3);
+    this.gold = ap(this.gold, this.goldTo, 4);
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.shake = Math.max(0, this.shake - dt * 1.8);
     if (this.cracks) this.cracks.t += dt;
@@ -145,6 +147,12 @@ const FX = {
       const pulse = .75 + .25 * Math.sin(t * 22);
       const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .28, W / 2, H / 2, Math.max(W, H) * .72);
       v.addColorStop(0, 'rgba(255,0,30,0)'); v.addColorStop(1, `rgba(255,20,40,${.75 * this.red * pulse})`);
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+    }
+    if (this.gold > .01) {
+      const pulse = .7 + .3 * Math.sin(t * 9);
+      const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+      v.addColorStop(0, 'rgba(255,210,60,0)'); v.addColorStop(1, `rgba(255,200,40,${.55 * this.gold * pulse})`);
       g.fillStyle = v; g.fillRect(0, 0, W, H);
     }
     if (this.cracks) this.drawCrack(g);
@@ -331,6 +339,38 @@ const FeedbackManager = {
     FX.text(x, y - 50, T('eelHit', { n: lost }), '#e9ff7a', 22, 1.5);
     Sfx.shock();
     Haptics.play([0, 300], [0, 255]);
+  },
+
+  frenzy(x, y) {
+    FX.goldTo = 1; FX.flash = .35; FX.flashCol = '255,230,140';
+    FX.burst(x, y, 26, 'star', { cols: ['#fff6c4', '#ffd34d', '#ffffff'], smin: 80, smax: 260, rmin: 3, rmax: 6, lmin: .6, lmax: 1.1 });
+    FX.text(W / 2, H * .34, T('frenzy'), '#ffd34d', 40, 2.2);
+    Sfx.frenzy();
+    Haptics.play([0, 25, 40, 25, 40, 25, 40, 60], [0, 140, 0, 170, 0, 200, 0, 255]);
+  },
+  frenzyEnd() { FX.goldTo = 0; },
+
+  pearl(x, y, n) {
+    FX.burst(x, y, 18, 'sparkle', { cols: ['#ffffff', '#f2e8ff', '#bff4ff'], smin: 40, smax: 160, rmin: 2, rmax: 5, lmin: .5, lmax: 1 });
+    FX.burst(x, y, 5, 'coin', { smin: 30, smax: 90, rmin: 6, rmax: 8, lmin: .8, lmax: 1.2 });
+    FX.ripple(x, y, 90, 2.5, .8, '240,230,255');
+    FX.text(x, y - 40, T('pearlGot', { n }), '#f2e8ff', 24, 1.4);
+    Sfx.pearl();
+    Haptics.play([0, 20, 50, 30], [0, 120, 0, 180]);
+  },
+
+  anglerSnap(x, y, lost) {
+    FX.flash = .5; FX.flashCol = '120,255,230'; FX.shake = .4;
+    FX.burst(x, y, 14, 'bubble', { smin: 40, smax: 160, rmin: 2, rmax: 5, rise: 40, lmin: .6, lmax: 1.1 });
+    FX.text(x, y - 50, T('anglerHit', { n: lost }), '#7ff3e0', 22, 1.5);
+    Sfx.anglerSnap();
+    Haptics.play([0, 120, 40, 60], [0, 230, 0, 150]);
+  },
+
+  bolt() {
+    FX.flash = .6; FX.flashCol = '235,245,255';
+    Sfx.thunder();
+    Haptics.play([0, 30, 80, 140], [0, 120, 0, 90]);
   },
 
   multUp(level, m, x, y) {

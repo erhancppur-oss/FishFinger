@@ -54,7 +54,10 @@ const Save = {
     lang: null, mute: false, vib: true, howSeen: false,
     owned: { bait: ['flakes'], water: ['classic'], finger: ['bare'] },
     equip: { bait: 'flakes', water: 'classic', finger: 'bare' },
-    bestByLevel: [0, 0, 0, 0], closeCalls: 0,
+    bestByLevel: [0, 0, 0, 0, 0, 0, 0, 0], closeCalls: 0,
+    streak: 0, bestStreak: 0,
+    stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    daily: null, partyPlayers: 2, partyRounds: 5, partyLv: 0,
   },
   load() {
     try {
@@ -63,6 +66,10 @@ const Save = {
         const o = JSON.parse(raw);
         for (const k in o) this.d[k] = o[k];
       }
+      // older saves had fewer levels / stages
+      while (this.d.bestByLevel.length < 8) this.d.bestByLevel.push(0);
+      if (!Array.isArray(this.d.stars)) this.d.stars = [];
+      while (this.d.stars.length < 12) this.d.stars.push(0);
     } catch (e) { /* first run or private mode */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); } catch (e) { } },
